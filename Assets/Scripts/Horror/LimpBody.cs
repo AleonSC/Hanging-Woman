@@ -220,6 +220,27 @@ namespace HangingWoman
             for (int i = 0; i < ropeStart; i++) { p[i] = c + q * (p[i] - c); prev[i] = c + q * (prev[i] - c); }
         }
 
+        /// <summary>A rope remembers which way it was laid. While twistHold is above zero it keeps turning her back to this yaw (same sense as Place).</summary>
+        public float twistYaw, twistHold;
+
+        /// <summary>Which way her chest faces: 0 = -Z, like Place.</summary>
+        public float Yaw { get { Vector3 f = ChestFrame(p) * Quaternion.Inverse(chestRest) * Vector3.back; return Mathf.Atan2(-f.x, -f.z) * 57.29578f; } }
+
+        void Untwist(float dt, float h)
+        {
+            float off = twistYaw - Yaw;
+            off -= Mathf.Floor((off + 180f) / 360f) * 360f;
+            Vector3 c = p[knot];
+            float spin = 0f, inertia = 0f;
+            for (int i = 0; i < bodyCount; i++)
+            {
+                Vector3 r = p[i] - c, v = (p[i] - prev[i]) / h;
+                spin += (r.z * v.x - r.x * v.z) / w[i]; inertia += (r.x * r.x + r.z * r.z) / w[i];
+            }
+            float turn = (off / 57.29578f * twistHold - spin / inertia * 1.6f * Mathf.Sqrt(twistHold)) * dt;      // a damped torsion spring
+            for (int i = 0; i < ropeStart; i++) { Vector3 r = p[i] - c; prev[i] -= new Vector3(r.z, 0, -r.x) * (turn * h); }
+        }
+
         public void Step(float dt, int substeps = 4, int iterations = 10)
         {
             impacts.Clear();
@@ -228,6 +249,7 @@ namespace HangingWoman
             for (int i = 0; i < walls.Count; i++)
                 if (c.x > walls[i].min.x - 3f && c.x < walls[i].max.x + 3f && c.z > walls[i].min.z - 3f && c.z < walls[i].max.z + 3f) near.Add(walls[i]);
             float h = dt / substeps;
+            if (twistHold > 0f) Untwist(dt, h);
             Vector3 from = p[ropeStart];
             for (int s = 1; s <= substeps; s++) Substep(h, iterations, Vector3.Lerp(from, pivot, s / (float)substeps));
         }

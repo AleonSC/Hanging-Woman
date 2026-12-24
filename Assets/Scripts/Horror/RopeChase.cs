@@ -6,7 +6,9 @@ namespace HangingWoman
     /// <summary>Drives the rope's pivot along the player's own footsteps, yanking and swaying so the body it leads hits things.</summary>
     public class RopeChase
     {
-        public float minSpeed = 4.35f, maxSpeed = 6.6f, sway = 1.05f, height = LimpBody.PivotHeight - 0.02f;
+        public float minSpeed = 4.75f, maxSpeed = 7f, sway = 1.05f, height = LimpBody.PivotHeight - 0.02f;
+        /// <summary>How long the rope hangs still, letting the player gather themselves, unless they bolt first.</summary>
+        public float patience = 2.4f;
         /// <summary>Path distance left between the rope and the player.</summary>
         public float Gap { get; private set; }
         public Vector3 Position { get; private set; }
@@ -20,6 +22,7 @@ namespace HangingWoman
         Vector3 onPath;
         int next;
         float time, warmup;
+        bool going;
         uint seed = 7;
 
         public RopeChase(List<LimpBody.Box> walls) { this.walls = walls; }
@@ -29,7 +32,7 @@ namespace HangingWoman
 
         public void Begin(Vector3 pivot, Vector3 player, float warmupSeconds)
         {
-            crumbs.Clear(); next = 0; time = 0; warmup = Mathf.Max(0.01f, warmupSeconds);
+            crumbs.Clear(); next = 0; time = 0; going = false; warmup = Mathf.Max(0.01f, warmupSeconds);
             onPath = Flat(pivot); crumbs.Add(Flat(player));
             Position = pivot; phase = 0; side = Rand() < 0.5f ? -1 : 1; swayNow = 0;
             Gap = Vector3.Distance(onPath, Flat(player));
@@ -45,7 +48,13 @@ namespace HangingWoman
             if (Vector3.Distance(crumbs[crumbs.Count - 1], player) > 0.35f) crumbs.Add(player);
 
             Gap = Remaining(player);
-            float want = Mathf.Lerp(minSpeed, maxSpeed, Mathf.Clamp01((Gap - 2.5f) / 9f)) * Mathf.Clamp01(0.25f + time / warmup);
+            Kick = Vector3.zero;
+            if (!going)
+            {
+                if (time < patience && Vector3.Distance(crumbs[0], player) < 0.7f) return Position;
+                going = true; time = 0f;
+            }
+            float want = Mathf.Lerp(minSpeed, maxSpeed, Mathf.Clamp01((Gap - 2.5f) / 9f)) * Mathf.SmoothStep(0.1f, 1f, time / warmup);
             phase += dt / 1.15f;                                     // one yank every 1.15 s
             if (phase >= 1f)
             {

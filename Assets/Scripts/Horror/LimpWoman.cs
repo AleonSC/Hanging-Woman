@@ -33,6 +33,8 @@ namespace HangingWoman
         public Vector3 Knot { get; private set; }
         public float RopeGap => chase != null ? chase.Gap : 99f;
 
+        const float TwistHold = 5f;                                  // how firmly the rope keeps her facing one way while she hangs
+
         LimpBody body;
         RopeChase chase;
         Transform[] bones;
@@ -41,7 +43,7 @@ namespace HangingWoman
         Vector3[] ropeBefore, ropeAfter, ropeNow;
         int ropeCount, neckBone;
         Vector3 home, heldPivot;
-        float heldSpeed, clock, dragClock, nextThud, nextCreak;
+        float heldSpeed, facing, clock, dragClock, nextThud, nextCreak;
         Transform prey;
         Rigidbody[] pushers;
         AudioSource ropeLoop, dragLoop;
@@ -88,7 +90,9 @@ namespace HangingWoman
         /// <summary>Hang her here, with her back to the street or facing it.</summary>
         public void Place(Vector3 ground, bool facingStreet)
         {
-            body.Place(ground, facingStreet ? 90f : -90f);
+            facing = facingStreet ? 90f : -90f;
+            body.Place(ground, facing);
+            body.twistYaw = facing; body.twistHold = TwistHold;
             home = body.pivot;
             Now = State.Hanging;
             for (int i = 0; i < 60; i++) body.Step(1f / 60f);        // let her settle on the rope
@@ -96,7 +100,7 @@ namespace HangingWoman
         }
 
         /// <summary>Turn her round. Only ever done while nobody is looking.</summary>
-        public void TurnRound() { body.Spin(180f); Capture(); Capture(); }
+        public void TurnRound() { facing += 180f; body.Spin(180f); Capture(); Capture(); }
 
         public void BeginDrag() { Now = State.Dragged; dragClock = 0f; }
 
@@ -121,10 +125,12 @@ namespace HangingWoman
         {
             float dt = Time.fixedDeltaTime;
             clock += dt;
+            body.twistHold = Now == State.Hanging ? TwistHold : 0f;  // once she is dragged, nothing holds her straight
             switch (Now)
             {
                 case State.Hanging:                                  // barely moving in the wind
                     body.pivot = home + new Vector3(Mathf.Sin(clock * 0.9f) * 0.02f, 0f, Mathf.Sin(clock * 0.7f) * 0.035f);
+                    body.twistYaw = facing + Mathf.Sin(clock * 0.43f) * 9f;
                     break;
                 case State.Dragged:
                     dragClock += dt;

@@ -203,6 +203,7 @@ namespace HangingWoman
             for (float t = 0f; t < 1f; t += Time.deltaTime / 3.4f) { player.Gaze(knot + Vector3.up * (0.25f + 26f * t * t * t), 0.45f); yield return null; }
             storm.Strike(1f, 1.5f, new Vector3(0.12f, 1f, 0.05f), 1.1f);
             yield return new WaitForSeconds(1.9f);
+            storm.Strike(0.7f, 2.6f, new Vector3(-0.1f, 1f, 0.05f), 1.4f);   // once more, so they can see that it has no end
             yield return hud.Think("It just... keeps going.", 2.4f);
 
             // They pause. The rain drops away.
@@ -240,7 +241,7 @@ namespace HangingWoman
             }
 
             // The only way out.
-            woman.BeginChase(player.transform, 2.6f);
+            woman.BeginChase(player.transform, 1.8f);
             player.Gaze(new Vector3(11.5f, 1.2f, 64f), 0.35f);
             yield return new WaitForSeconds(0.55f);
             yield return Chase();
@@ -260,7 +261,7 @@ namespace HangingWoman
             fx.dread = player.fear = 1f; drone = 1f;
             yield return new WaitForSeconds(0.5f);
             hud.Fade(0f, 0.35f);
-            woman.BeginChase(player.transform, 2.6f);
+            woman.BeginChase(player.transform, 1.8f);
             yield return Chase();
         }
 
