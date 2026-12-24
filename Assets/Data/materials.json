@@ -1,0 +1,2237 @@
+{
+ "materials": [
+  {
+   "name": "BrickRed",
+   "tex": "T_BrickRed",
+   "normalTex": "T_BrickRed_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "BrickDark",
+   "tex": "T_BrickDark",
+   "normalTex": "T_BrickDark_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "BrickTan",
+   "tex": "T_BrickTan",
+   "normalTex": "T_BrickTan_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Concrete",
+   "tex": "T_Concrete",
+   "normalTex": "T_Concrete_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Plaster",
+   "tex": "T_Plaster",
+   "normalTex": "T_Plaster_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "PlasterGreen",
+   "tex": "T_Plaster",
+   "normalTex": "T_Plaster_N",
+   "normal": 1.0,
+   "color": {
+    "r": 0.62,
+    "g": 0.8,
+    "b": 0.7,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Sidewalk",
+   "tex": "T_Sidewalk",
+   "normalTex": "T_Sidewalk_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 1.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Asphalt",
+   "tex": "T_Asphalt",
+   "normalTex": "T_Asphalt_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 1.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "AlleyGround",
+   "tex": "T_AlleyGround",
+   "normalTex": "T_AlleyGround_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 1.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "MetalGrey",
+   "tex": "T_MetalPaint",
+   "normalTex": "T_MetalPaint_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.35,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "MetalGreen",
+   "tex": "T_MetalPaint",
+   "normalTex": "T_MetalPaint_N",
+   "normal": 1.0,
+   "color": {
+    "r": 0.2,
+    "g": 0.36,
+    "b": 0.27,
+    "a": 1.0
+   },
+   "metallic": 0.25,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "MetalBlue",
+   "tex": "T_MetalPaint",
+   "normalTex": "T_MetalPaint_N",
+   "normal": 1.0,
+   "color": {
+    "r": 0.16,
+    "g": 0.26,
+    "b": 0.44,
+    "a": 1.0
+   },
+   "metallic": 0.25,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "MetalRed",
+   "tex": "T_MetalPaint",
+   "normalTex": "T_MetalPaint_N",
+   "normal": 1.0,
+   "color": {
+    "r": 0.62,
+    "g": 0.1,
+    "b": 0.08,
+    "a": 1.0
+   },
+   "metallic": 0.25,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "MetalBlack",
+   "tex": "T_MetalPaint",
+   "normalTex": "T_MetalPaint_N",
+   "normal": 1.0,
+   "color": {
+    "r": 0.12,
+    "g": 0.12,
+    "b": 0.13,
+    "a": 1.0
+   },
+   "metallic": 0.4,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "MetalRust",
+   "tex": "T_MetalRust",
+   "normalTex": "T_MetalRust_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.3,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Galvanized",
+   "tex": "T_MetalPaint",
+   "normalTex": "T_MetalPaint_N",
+   "normal": 1.0,
+   "color": {
+    "r": 0.72,
+    "g": 0.76,
+    "b": 0.8,
+    "a": 1.0
+   },
+   "metallic": 0.75,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Wood",
+   "tex": "T_Wood",
+   "normalTex": "T_Wood_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Cardboard",
+   "tex": "T_Cardboard",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Bag",
+   "tex": "T_Bag",
+   "normalTex": "T_Bag_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "RoadPaint",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.42,
+    "g": 0.41,
+    "b": 0.36,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.6,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Rubber",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.012,
+    "g": 0.012,
+    "b": 0.013,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "CarPaint",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.03,
+    "g": 0.036,
+    "b": 0.05,
+    "a": 1.0
+   },
+   "metallic": 0.35,
+   "smoothness": 0.93,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "CarPaint2",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.1,
+    "g": 0.012,
+    "b": 0.012,
+    "a": 1.0
+   },
+   "metallic": 0.35,
+   "smoothness": 0.93,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "CarPaint3",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.13,
+    "g": 0.13,
+    "b": 0.135,
+    "a": 1.0
+   },
+   "metallic": 0.5,
+   "smoothness": 0.92,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "CarGlass",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.008,
+    "g": 0.01,
+    "b": 0.014,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.97,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Chrome",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.55,
+    "g": 0.56,
+    "b": 0.58,
+    "a": 1.0
+   },
+   "metallic": 1.0,
+   "smoothness": 0.85,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "LampRed",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.16,
+    "g": 0.008,
+    "b": 0.008,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.9,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "LampAmber",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.5,
+    "g": 0.2,
+    "b": 0.02,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.9,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 0.42,
+    "b": 0.05,
+    "a": 1.0
+   },
+   "emissionStrength": 0.0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Glass",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.03,
+    "g": 0.045,
+    "b": 0.055,
+    "a": 0.22
+   },
+   "metallic": 0.0,
+   "smoothness": 0.97,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "blend",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "LampLens",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.9,
+    "g": 0.8,
+    "b": 0.6,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1.0,
+    "g": 0.66,
+    "b": 0.32,
+    "a": 1.0
+   },
+   "emissionStrength": 9.0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "BulbCold",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.8,
+    "g": 0.9,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0.7,
+    "g": 0.85,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "emissionStrength": 8.0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "TubeWhite",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.9,
+    "g": 0.95,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0.86,
+    "g": 0.95,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "emissionStrength": 6.0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "WindowDark",
+   "tex": "T_Window_Dark",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "WindowLit",
+   "tex": "T_Window_Lit",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.5,
+   "emissionTex": "T_Window_Lit",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Poster",
+   "tex": "T_Poster",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.4,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Floor",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.3,
+    "g": 0.31,
+    "b": 0.3,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.75,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Ceiling",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.42,
+    "g": 0.43,
+    "b": 0.42,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Counter",
+   "tex": "T_Wood",
+   "normalTex": "T_Wood_N",
+   "normal": 1.0,
+   "color": {
+    "r": 0.8,
+    "g": 0.75,
+    "b": 0.7,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Rope",
+   "tex": "T_Rope",
+   "normalTex": "T_Rope_N",
+   "normal": 1.4,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Dress",
+   "tex": "T_Dress",
+   "normalTex": "T_Dress_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.42,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "clip",
+   "cutoff": 0.5,
+   "twoSided": true,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Hair",
+   "tex": "T_Hair",
+   "normalTex": "T_Hair_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.62,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "clip",
+   "cutoff": 0.35,
+   "twoSided": true,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Skin",
+   "tex": "T_Skin",
+   "normalTex": "T_Skin_N",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Face",
+   "tex": "T_Face",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.55,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Scalp",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.01,
+    "g": 0.009,
+    "b": 0.01,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.6,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Blood",
+   "tex": "T_Blood",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.9,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "blend",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Glove",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.03,
+    "g": 0.024,
+    "b": 0.021,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.52,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Coat",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.052,
+    "g": 0.056,
+    "b": 0.066,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.3,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "UmbrellaCloth",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.014,
+    "g": 0.015,
+    "b": 0.019,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.62,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": true,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "UmbrellaMetal",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.25,
+    "g": 0.25,
+    "b": 0.27,
+    "a": 1.0
+   },
+   "metallic": 1.0,
+   "smoothness": 0.75,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Handle",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.1,
+    "g": 0.045,
+    "b": 0.02,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.75,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "PhoneBody",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.01,
+    "g": 0.01,
+    "b": 0.012,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.88,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "PhoneScreen",
+   "tex": "T_Phone_Feed",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": true,
+   "bright": 1.15
+  },
+  {
+   "name": "PhoneOverlay",
+   "tex": "T_Phone_Torch",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": true,
+   "bright": 1.15
+  },
+  {
+   "name": "PhoneBar",
+   "tex": "T_Phone_Bar",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": true,
+   "bright": 1.15
+  },
+  {
+   "name": "SignLaundry",
+   "tex": "T_Sign_Laundry",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 2.2,
+   "emissionTex": "T_Sign_Laundry",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "InteriorLaundry",
+   "tex": "T_Interior_Laundry",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.25,
+   "emissionTex": "T_Interior_Laundry",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "SignNoodle",
+   "tex": "T_Sign_Noodle",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 2.2,
+   "emissionTex": "T_Sign_Noodle",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "InteriorNoodle",
+   "tex": "T_Interior_Noodle",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.25,
+   "emissionTex": "T_Interior_Noodle",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "SignRepair",
+   "tex": "T_Sign_Repair",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 2.2,
+   "emissionTex": "T_Sign_Repair",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "InteriorRepair",
+   "tex": "T_Interior_Repair",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.25,
+   "emissionTex": "T_Interior_Repair",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "SignBooks",
+   "tex": "T_Sign_Books",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 2.2,
+   "emissionTex": "T_Sign_Books",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "InteriorBooks",
+   "tex": "T_Interior_Books",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.25,
+   "emissionTex": "T_Interior_Books",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "SignPharmacy",
+   "tex": "T_Sign_Pharmacy",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 2.2,
+   "emissionTex": "T_Sign_Pharmacy",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "InteriorPharmacy",
+   "tex": "T_Interior_Pharmacy",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.25,
+   "emissionTex": "T_Interior_Pharmacy",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "SignPawn",
+   "tex": "T_Sign_Pawn",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 2.2,
+   "emissionTex": "T_Sign_Pawn",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "InteriorPawn",
+   "tex": "T_Interior_Pawn",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.25,
+   "emissionTex": "T_Interior_Pawn",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "SignVideo",
+   "tex": "T_Sign_Video",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 2.2,
+   "emissionTex": "T_Sign_Video",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "InteriorVideo",
+   "tex": "T_Interior_Video",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.25,
+   "emissionTex": "T_Interior_Video",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "SignCafe",
+   "tex": "T_Sign_Cafe",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 2.2,
+   "emissionTex": "T_Sign_Cafe",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "InteriorCafe",
+   "tex": "T_Interior_Cafe",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.25,
+   "emissionTex": "T_Interior_Cafe",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "SignFlorist",
+   "tex": "T_Sign_Florist",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 2.2,
+   "emissionTex": "T_Sign_Florist",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "InteriorFlorist",
+   "tex": "T_Interior_Florist",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.25,
+   "emissionTex": "T_Interior_Florist",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "SignMart",
+   "tex": "T_Sign_Mart",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 2.2,
+   "emissionTex": "T_Sign_Mart",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "InteriorMart",
+   "tex": "T_Interior_Mart",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.25,
+   "emissionTex": "T_Interior_Mart",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "NeonOpen",
+   "tex": "T_Neon_Open",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 4.0,
+   "emissionTex": "T_Neon_Open",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "NeonHotel",
+   "tex": "T_Neon_Hotel",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 4.0,
+   "emissionTex": "T_Neon_Hotel",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "NeonBar",
+   "tex": "T_Neon_Bar",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.8,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 4.0,
+   "emissionTex": "T_Neon_Bar",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  }
+ ]
+}
