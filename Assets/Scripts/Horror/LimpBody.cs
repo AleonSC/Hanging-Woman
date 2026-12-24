@@ -44,6 +44,7 @@ namespace HangingWoman
         readonly int[] elbow = new int[2], wrist = new int[2], fingers = new int[2], knee = new int[2], ankle = new int[2], toe = new int[2];
         int hairStart, skirtStart, ropeStart, bodyCount;
         const int HairChains = 6, HairJoints = 4, SkirtChains = 6, SkirtJoints = 3;
+        readonly List<Box> near = new List<Box>();
 
         Quaternion hipsRest, chestRest, headRest;
         Vector3 hipsOrigin, chestOrigin;
@@ -61,7 +62,20 @@ namespace HangingWoman
         {
             rig = data;
             for (int i = 0; i < rig.bones.Length; i++) bone[rig.bones[i].name] = i;
+            FindBones();
             Build();
+        }
+
+        class BoneIds { public int hips, spine, chest, neck, head; public int[][] limbs; public int[] hair, skirt; }
+        BoneIds ids;
+        static readonly string[] limbNames = { "UpperArm", "Forearm", "Hand", "Thigh", "Shin", "Foot" };
+        void FindBones()
+        {
+            ids = new BoneIds { hips = bone["Hips"], spine = bone["Spine"], chest = bone["Chest"], neck = bone["Neck"], head = bone["Head"],
+                limbs = new int[2][], hair = new int[HairChains * (HairJoints - 1)], skirt = new int[SkirtChains * (SkirtJoints - 1)] };
+            for (int s = 0; s < 2; s++) ids.limbs[s] = Array.ConvertAll(limbNames, n => bone[n + (s == 0 ? "_L" : "_R")]);
+            for (int c = 0; c < HairChains; c++) for (int k = 0; k < HairJoints - 1; k++) ids.hair[c * (HairJoints - 1) + k] = bone[$"Hair{c}_{k}"];
+            for (int c = 0; c < SkirtChains; c++) for (int k = 0; k < SkirtJoints - 1; k++) ids.skirt[c * (SkirtJoints - 1) + k] = bone[$"Skirt{c}_{k}"];
         }
 
         Vector3 HeadOf(string n) => rig.bones[bone[n]].head;
@@ -209,6 +223,10 @@ namespace HangingWoman
         public void Step(float dt, int substeps = 4, int iterations = 10)
         {
             impacts.Clear();
+            near.Clear();                                            // only the walls she could reach this step
+            Vector3 c = Hips;
+            for (int i = 0; i < walls.Count; i++)
+                if (c.x > walls[i].min.x - 3f && c.x < walls[i].max.x + 3f && c.z > walls[i].min.z - 3f && c.z < walls[i].max.z + 3f) near.Add(walls[i]);
             float h = dt / substeps;
             Vector3 from = p[ropeStart];
             for (int s = 1; s <= substeps; s++) Substep(h, iterations, Vector3.Lerp(from, pivot, s / (float)substeps));
@@ -334,9 +352,9 @@ namespace HangingWoman
                         if (i < bodyCount && speed > 1.2f) impacts.Add(new Impact { point = p[i], normal = Vector3.up, speed = speed, particle = i });
                     }
                 }
-                for (int b = 0; b < walls.Count; b++)
+                for (int b = 0; b < near.Count; b++)
                 {
-                    Vector3 lo = walls[b].min, hi = walls[b].max;
+                    Vector3 lo = near[b].min, hi = near[b].max;
                     float x0 = p[i].x - (lo.x - r), x1 = hi.x + r - p[i].x, z0 = p[i].z - (lo.z - r), z1 = hi.z + r - p[i].z, y1 = hi.y + r - p[i].y;
                     if (x0 <= 0 || x1 <= 0 || z0 <= 0 || z1 <= 0 || y1 <= 0 || p[i].y < lo.y - r) continue;
                     float m = Mathf.Min(Mathf.Min(x0, x1), Mathf.Min(Mathf.Min(z0, z1), y1));
@@ -359,37 +377,37 @@ namespace HangingWoman
         {
             Quaternion hips = HipsFrame(p) * Quaternion.Inverse(hipsRest), chest = ChestFrame(p) * Quaternion.Inverse(chestRest), head = HeadFrame(p) * Quaternion.Inverse(headRest);
             Vector3 hc = Hips, cc = Chest;
-            void Set(string n, Vector3 pos, Quaternion q) => pose[bone[n]] = new BonePose { position = pos, delta = q };
+            void Set(int b, Vector3 pos, Quaternion q) => pose[b] = new BonePose { position = pos, delta = q };
             Quaternion Aim(Quaternion parent, Vector3 restDir, Vector3 dir)
             {
                 Vector3 now = parent * restDir;
                 return (dir.sqrMagnitude < 1e-10f ? Quaternion.identity : Quaternion.FromToRotation(now, dir)) * parent;
             }
-            Set("Hips", hc + hips * (HeadOf("Hips") - hipsOrigin), hips);
-            Set("Spine", p[spine], Quaternion.Slerp(hips, chest, 0.5f));
-            Set("Chest", cc + chest * (HeadOf("Chest") - chestOrigin), chest);
-            Set("Neck", p[neck], Aim(Quaternion.Slerp(chest, head, 0.5f), rest[headJ] - rest[neck], p[headJ] - p[neck]));
-            Set("Head", p[headJ], head);
+            Set(ids.hips, hc + hips * (rig.bones[ids.hips].head - hipsOrigin), hips);
+            Set(ids.spine, p[spine], Quaternion.Slerp(hips, chest, 0.5f));
+            Set(ids.chest, cc + chest * (rig.bones[ids.chest].head - chestOrigin), chest);
+            Set(ids.neck, p[neck], Aim(Quaternion.Slerp(chest, head, 0.5f), rest[headJ] - rest[neck], p[headJ] - p[neck]));
+            Set(ids.head, p[headJ], head);
             for (int s = 0; s < 2; s++)
             {
-                string n = s == 0 ? "_L" : "_R";
+                int[] n = ids.limbs[s];
                 int sh = s == 0 ? shL : shR, hip = s == 0 ? hipL : hipR;
-                Quaternion a = Aim(chest, rest[elbow[s]] - rest[sh], p[elbow[s]] - p[sh]); Set("UpperArm" + n, p[sh], a);
-                Quaternion f = Aim(a, rest[wrist[s]] - rest[elbow[s]], p[wrist[s]] - p[elbow[s]]); Set("Forearm" + n, p[elbow[s]], f);
-                Set("Hand" + n, p[wrist[s]], Aim(f, rest[fingers[s]] - rest[wrist[s]], p[fingers[s]] - p[wrist[s]]));
-                Quaternion t = Aim(hips, rest[knee[s]] - rest[hip], p[knee[s]] - p[hip]); Set("Thigh" + n, p[hip], t);
-                Quaternion c = Aim(t, rest[ankle[s]] - rest[knee[s]], p[ankle[s]] - p[knee[s]]); Set("Shin" + n, p[knee[s]], c);
-                Set("Foot" + n, p[ankle[s]], Aim(c, rest[toe[s]] - rest[ankle[s]], p[toe[s]] - p[ankle[s]]));
+                Quaternion a = Aim(chest, rest[elbow[s]] - rest[sh], p[elbow[s]] - p[sh]); Set(n[0], p[sh], a);
+                Quaternion f = Aim(a, rest[wrist[s]] - rest[elbow[s]], p[wrist[s]] - p[elbow[s]]); Set(n[1], p[elbow[s]], f);
+                Set(n[2], p[wrist[s]], Aim(f, rest[fingers[s]] - rest[wrist[s]], p[fingers[s]] - p[wrist[s]]));
+                Quaternion t = Aim(hips, rest[knee[s]] - rest[hip], p[knee[s]] - p[hip]); Set(n[3], p[hip], t);
+                Quaternion c = Aim(t, rest[ankle[s]] - rest[knee[s]], p[ankle[s]] - p[knee[s]]); Set(n[4], p[knee[s]], c);
+                Set(n[5], p[ankle[s]], Aim(c, rest[toe[s]] - rest[ankle[s]], p[toe[s]] - p[ankle[s]]));
             }
             for (int c = 0; c < HairChains; c++)
             {
                 Quaternion q = head;
-                for (int k = 0; k < HairJoints - 1; k++) { int i = hairStart + c * HairJoints + k; q = Aim(q, rest[i + 1] - rest[i], p[i + 1] - p[i]); Set($"Hair{c}_{k}", p[i], q); }
+                for (int k = 0; k < HairJoints - 1; k++) { int i = hairStart + c * HairJoints + k; q = Aim(q, rest[i + 1] - rest[i], p[i + 1] - p[i]); Set(ids.hair[c * (HairJoints - 1) + k], p[i], q); }
             }
             for (int c = 0; c < SkirtChains; c++)
             {
                 Quaternion q = hips;
-                for (int k = 0; k < SkirtJoints - 1; k++) { int i = skirtStart + c * SkirtJoints + k; q = Aim(q, rest[i + 1] - rest[i], p[i + 1] - p[i]); Set($"Skirt{c}_{k}", p[i], q); }
+                for (int k = 0; k < SkirtJoints - 1; k++) { int i = skirtStart + c * SkirtJoints + k; q = Aim(q, rest[i + 1] - rest[i], p[i + 1] - p[i]); Set(ids.skirt[c * (SkirtJoints - 1) + k], p[i], q); }
             }
         }
 
