@@ -114,6 +114,28 @@ class World:
         self.place('Noose', None, mtx=Matrix.Translation(k) @ Matrix.Rotation(math.radians(deg), 4, 'Z'))
         self.rope([k + Vector((0, 0, .015 + 3 * i)) for i in range(120)])
 
+    def woman_pose(self, frame):
+        """Pose the rig from one frame of Tests/LimpBodySim (Unity axes)."""
+        names = [b['name'] for b in json.load(open(os.path.join(ROOT, 'Assets', 'Data', 'woman_rig.json')))['bones']]
+        rig = bpy.data.objects['Woman']
+        for n, (x, y, z, qx, qy, qz, qw) in zip(names, frame['bones']):
+            pb = rig.pose.bones[n]
+            rest = pb.bone.matrix_local.to_3x3().to_4x4()
+            pb.matrix = Matrix.Translation((x, z, y)) @ Quaternion((qw, -qx, -qz, -qy)).to_matrix().to_4x4() @ rest
+            bpy.context.view_layer.update()
+        for o in self.names['HangingWoman']:
+            if o.type == 'MESH':
+                o.hide_render = False
+        pts = [Vector((x, z, y)) for x, y, z in frame['rope']]
+        self.rope(pts)
+        f = {n: b for n, b in zip(names, frame['bones'])}
+        up = (pts[1] - pts[0]).normalized()
+        neck = Vector((f['Neck'][0], f['Neck'][2], f['Neck'][1]))
+        fwd = neck - pts[0]; fwd = (fwd - up * fwd.dot(up)).normalized()       # noose -Y points at the neck
+        x = (-fwd).cross(up)
+        m = Matrix((x, -fwd, up)).transposed().to_4x4()
+        self.place('Noose', None, mtx=Matrix.Translation(pts[0]) @ m)
+
     def render(self, out, scale=.5, samples=32, exposure=0.):
         s = self.sc
         s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = samples; s.cycles.use_denoising = True; s.cycles.use_adaptive_sampling = True
@@ -149,6 +171,13 @@ def shot(name):
         W = World(off=SHOPS_R + SHOPS_L, gates=True); W.camera((11.5, 67., EYE), 0, -3, rig=('FP_Phone',), phone=(-.17, .34, -.17), torch=True)
     elif name == 'court':
         W = World(off=SHOPS_R + SHOPS_L); W.camera((60.5, 92., EYE), 0, 0, rig=('FP_Phone',), phone=(-.17, .34, -.17), torch=True)
+    elif name.startswith('sim'):                         # simNNN: frame NNN of the recorded encounter
+        fr = json.load(open(os.environ['SIM_FRAMES']))[int(name[3:])]
+        W = World(off=SHOPS_R + SHOPS_L, gates=True); W.woman_pose(fr)
+        p = fr['player']; n = fr['bones'][3]
+        d = Vector((n[0] - p[0], n[2] - p[2]))
+        W.camera((p[0], p[2], EYE), math.degrees(math.atan2(d.x, d.y)), -4, rig=('FP_Phone',), phone=(-.17, .34, -.17), torch=True)
+        print(fr['phase'], fr['t'], 'gap', round(d.length, 2))
     elif name == 'top':
         W = World(); c = W.camera((20, 60, 95), 0, -90, fov=70, rig=())
     return W
