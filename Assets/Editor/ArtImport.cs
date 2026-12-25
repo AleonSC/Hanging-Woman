@@ -8,7 +8,7 @@ namespace HangingWoman.EditorTools
     public class ArtImport : AssetPostprocessor
     {
         const string Art = "Assets/Art/";
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessTexture()
         {
@@ -22,7 +22,7 @@ namespace HangingWoman.EditorTools
             t.mipmapEnabled = true;
             t.anisoLevel = 8;
             t.textureCompression = ripple || phone ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed;
-            t.wrapMode = n.StartsWith("T_Sign_") || n.StartsWith("T_Neon_") || n.StartsWith("T_Interior_") || (phone && n != "T_Phone_Feed") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+            t.wrapMode = n.StartsWith("T_Sign_") || n.StartsWith("T_Neon_") || (n.StartsWith("T_Interior_") && n != "T_Interior_Mart") || (phone && n != "T_Phone_Feed") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
             if (cutout) { t.alphaIsTransparency = true; t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = 0.45f; }
             if (n == "T_Blood") t.alphaIsTransparency = true;
         }

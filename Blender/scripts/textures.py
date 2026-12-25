@@ -1,6 +1,6 @@
 """Procedural textures for Hanging Woman. Run: python Blender/scripts/textures.py
 Albedo maps carry smoothness in alpha unless the map needs alpha for cut-outs."""
-import os, sys
+import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -171,6 +171,66 @@ def rope(name):
     save_normal(name, h, 5)
 
 
+def cloth():
+    """Wool coat, glove leather and umbrella nylon: near-white so the material tint sets the colour."""
+    N = 512
+    y, x = np.mgrid[0:N, 0:N] / N
+    n, f = noise(N, 1.4, 140), noise(N, .5, 141)
+    tw = .5 + .5 * np.sin(2 * np.pi * ((x + y) * 36))     # twill diagonal
+    th = .5 + .5 * np.sin(2 * np.pi * (x - y) * 72)
+    h = tw * .6 + th * .25 + f * .35
+    save('T_Cloth', np.repeat((.09 + .075 * h + .05 * (n - .5))[..., None], 3, 2) * np.array([1, 1, 1.03]), .16 + .14 * n)
+    save_normal('T_Cloth', h, 1.5)
+    from scipy.spatial import cKDTree
+    r = np.random.default_rng(142)
+    p = r.random((5200, 2)); q = np.concatenate([p + (i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)])
+    d, _ = cKDTree(q).query(np.stack([x + (n - .5) * .02, y], -1).reshape(-1, 2), k=2)
+    cell = ss(0, .0062, (d[:, 1] - d[:, 0]).reshape(N, N))  # pebble grain
+    crease = 1 - ss(0, .02, np.abs(noise(N, 1.7, 143) - .5))
+    save('T_Leather', np.repeat((.115 * (.55 + .45 * cell) * (.8 + .4 * n) * (1 - .3 * crease))[..., None], 3, 2), .15 + .13 * cell * (1 - .5 * crease))
+    save_normal('T_Leather', cell * .22 - crease * .5 + f * .08, 1.5)
+    g = ((x * 24) % 1 < .07) | ((y * 24) % 1 < .07)       # ripstop grid
+    fold = noise(N, 1.9, 144, aniso=(.5, 2.))
+    save('T_Nylon', np.repeat((.022 * (.8 + .5 * n) + .006 * g)[..., None], 3, 2), .56 + .22 * n)
+    save_normal('T_Nylon', fold * .9 + g * .06, 2.)
+
+
+def rooms():
+    """Shop floor lino and ceiling tiles."""
+    N = 1024
+    y, x = np.mgrid[0:N, 0:N] / N
+    a, b = noise(N, 1.4, 150), noise(N, .5, 151)
+    k = 6
+    ck = ((x * k).astype(int) + (y * k).astype(int)) % 2
+    e = np.minimum(np.minimum((x * k) % 1, 1 - (x * k) % 1), np.minimum((y * k) % 1, 1 - (y * k) % 1)) / k * N
+    j = 1 - ss(.8, 2.2, e)
+    col = lerp(np.array([.34, .335, .30]), np.array([.17, .185, .18]), ck.astype(float)) * (.72 + .36 * a + .22 * (b - .5) * 2)[..., None]
+    scuff = ss(.80, .92, noise(N, 1.0, 152, aniso=(.4, 3)))
+    col = lerp(col, np.array([.07, .065, .06]), scuff * .45) * (1 - .6 * j)[..., None]
+    save('T_Lino', col, .70 + .16 * a - .35 * scuff - .3 * j)
+    save_normal('T_Lino', a * .2 - j * .3, 1.2)
+    k = 2
+    e = np.minimum(np.minimum((x * k) % 1, 1 - (x * k) % 1), np.minimum((y * k) % 1, 1 - (y * k) % 1)) / k * N
+    j = 1 - ss(5, 8, e)
+    pits = ss(.72, .84, noise(N, .35, 153))
+    stain = ss(.70, .92, noise(N, 1.9, 154))
+    col = np.array([.50, .50, .475]) * (.9 + .15 * (a - .5) - .35 * pits)[..., None]
+    col = lerp(col, np.array([.30, .215, .12]), stain * .55)
+    save('T_CeilingTile', lerp(col, np.array([.58, .58, .57]), j), .2 + 0 * a)
+    save_normal('T_CeilingTile', j * .6 - pits * .3, 2)
+
+
+def plate():
+    im = Image.new('RGB', (512, 166), (216, 208, 178))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((8, 8, 503, 157), 16, outline=(28, 40, 88), width=5)
+    ctext(d, (256, 92), '7KR 419', font('Oswald-SemiBold', 104), (26, 36, 80))
+    ctext(d, (256, 27), 'MERCER', font('Oswald-SemiBold', 24), (150, 32, 28))
+    a = np.asarray(im, float) / 255
+    n = np.asarray(Image.fromarray((noise(512, 1.5, 160) * 255).astype(np.uint8)).crop((0, 0, 512, 166)), float) / 255
+    save('T_Plate', a * (.42 + .5 * n)[..., None])
+
+
 # ------------------------------------------------------------------ woman
 def dress():
     """u wraps the body, v=1 at the neckline and 0 at the hem; alpha = tears."""
@@ -183,17 +243,21 @@ def dress():
     dirt = ss(.42, .95, (1 - v) * .85 + (a - .5) * .7)
     col = lerp(col, np.array([.17, .135, .10]) * (.6 + .8 * b)[..., None], dirt * .82)
     drip = noise(N, 1.5, 44, aniso=(7, .4))
-    neck = ss(.80, .97, v + (drip - .5) * .30)
+    front = .5 + .5 * np.cos(2 * np.pi * u)              # it ran down her chest from the rope
+    front = front ** 3
+    neck = ss(.98, 1.12, v + (drip - .5) * (.10 + .60 * front) + .10 * front)
     col = lerp(col, np.array([.19, .018, .014]) * (.5 + .7 * b)[..., None], neck * .85)
     hem = ss(.80, 1.05, (1 - v) * .82 + drip * .42)
     col = lerp(col, np.array([.15, .012, .010]) * (.5 + .7 * b)[..., None], hem * .75)
     rag = noise(N, 1.25, 45, aniso=(3, .5))
     alpha = np.ones((N, N))
-    alpha[v < .02 + .17 * rag] = 0                       # shredded hem
+    big = noise(N, 1.9, 49, aniso=(6, .5), lo=2)
+    alpha[v < .02 + .15 * rag + .12 * ss(.5, .9, big)] = 0   # shredded hem
     slits = np.abs(noise(N, 1.6, 46, aniso=(4, .25)) - .5)
     alpha[(slits < .028) & (v < .5 * noise(N, 2, 47) + .12)] = 0
-    holes = noise(N, 1.45, 48, lo=5)
-    alpha[(holes > .90) & (v < .82)] = 0
+    holes = noise(N, 1.45, 48, lo=5, aniso=(2.4, .55))   # torn along the weave
+    thread = np.sin(v * 2 * np.pi * 95 + 6 * b) > .80    # a few threads still hold
+    alpha[(holes > .915) & (v < .82) & ~(thread & (holes < .96))] = 0
     edge = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))) / 255
     col *= (.45 + .55 * ss(.5, .98, edge))[..., None]
     save('T_Dress', col, np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))) / 255)
@@ -271,7 +335,9 @@ def face():
     col = lerp(col, np.array([.17, .15, .10]), teeth * m * .8)
     spill = ss(.50, .75, noise(N, 1.3, 78, aniso=(8, .3))) * (1 - ss(.02, .07, np.abs(u - .49))) * (1 - ss(.20, .25, v))
     col = lerp(col, np.array([.075, .007, .007]), spill * .85)
-    save('T_Face', col, .5 + .2 * n)
+    line = ss(.79, .87, v + (noise(N, 1.2, 79, aniso=(6, .4)) - .5) * .10)          # hairline
+    col = lerp(col, np.array([.03, .026, .028]), line * .85)
+    save('T_Face', col, .36 + .2 * n + .18 * blob(.5, .51, .22, .06, .5))
 
 
 def blood():
@@ -377,47 +443,237 @@ def signs():
         Image.fromarray(np.clip(core + g, 0, 255).astype(np.uint8)).save(os.path.join(OUT, f'T_Neon_{key}.png'), optimize=True)
 
 
-def interiors():
-    """Painted back walls seen through the shop windows."""
-    themes = {'Laundry': ((150, 175, 185), 'wash'), 'Noodle': ((170, 95, 40), 'bottles'), 'Repair': ((90, 150, 140), 'boxes'),
-              'Books': ((130, 95, 55), 'books'), 'Pharmacy': ((190, 210, 200), 'boxes'), 'Pawn': ((140, 100, 60), 'boxes'),
-              'Video': ((95, 60, 130), 'books'), 'Cafe': ((150, 95, 60), 'bottles'), 'Florist': ((95, 125, 85), 'bottles'),
-              'Mart': ((215, 225, 230), 'boxes')}
-    for i, (key, (wall, kind)) in enumerate(themes.items()):
-        r = np.random.default_rng(100 + i)
-        im = Image.new('RGB', (1024, 512), wall)
-        d = ImageDraw.Draw(im)
-        if kind == 'wash':
-            for k in range(8):
-                x = 20 + k * 124
-                d.rectangle((x, 230, x + 112, 470), fill=(205, 212, 215), outline=(110, 120, 125), width=3)
-                d.ellipse((x + 16, 290, x + 96, 370), fill=(35, 45, 55), outline=(150, 158, 162), width=7)
-                d.rectangle((x + 10, 242, x + 100, 266), fill=(120, 130, 138))
-            d.rectangle((60, 40, 964, 190), fill=tuple(int(c * .8) for c in wall))
+def goods():
+    """Atlas of 8 x 8 product faces for everything standing on shelves; shops.py picks cells by row and column."""
+    C = 512
+    sheet = Image.new('RGB', (2048, 2048), (30, 30, 30))
+    r = np.random.default_rng(300)
+    PAL = [(196, 52, 40), (232, 160, 40), (52, 120, 176), (60, 140, 84), (238, 226, 196), (122, 58, 130), (222, 104, 52), (40, 58, 96), (212, 196, 90), (170, 210, 214), (142, 30, 52), (92, 70, 52)]
+    WORDS = ['OATIES', 'SUDZ', 'KRISPS', 'GLO', 'TIDY', 'POP!', 'ZEST', 'MOON', 'BRITE', 'HARBOR', 'DUSK', 'NIPPY', 'GOLDIE', 'MELLO', 'ROOST', 'FIZZ', 'TANGO', 'PLUM', 'HUSH', 'NORTH']
+    F = ['BebasNeue', 'Righteous', 'Oswald-SemiBold', 'Pacifico']
+    def fit(d, xy, t, f, wmax, size, fill):
+        while font(f, size).getlength(t) > wmax: size -= 4
+        ctext(d, xy, t, font(f, size), fill)
+    def lum(c): return .3 * c[0] + .59 * c[1] + .11 * c[2]
+    def pair():
+        a = PAL[r.integers(len(PAL))]
+        while True:
+            c = PAL[r.integers(len(PAL))]
+            if abs(lum(a) - lum(c)) > 70: return a, c
+    def cell(row, col, im):
+        a = np.asarray(im.resize((256, 256), Image.LANCZOS), float) / 255
+        y, x = np.mgrid[0:256, 0:256] / 255
+        e = np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y))
+        if row < 7:
+            a = a * (.80 + .20 * ss(0, .05, e))[..., None] * (1.04 - .16 * y)[..., None]
+        sheet.paste(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)), (col * 256, row * 256))
+    k = 0
+    for col in range(8):
+        # 0: cartons
+        a, c = pair(); im = Image.new('RGB', (C, C), a); d = ImageDraw.Draw(im)
+        if col % 3 == 0: d.ellipse((60, 190, 452, 600), fill=c)
+        elif col % 3 == 1: d.polygon([(0, 300), (512, 180), (512, 512), (0, 512)], fill=c)
+        else: d.rectangle((0, 210, 512, 400), fill=c)
+        for _ in range(9):
+            x, y, q = r.integers(120, 390), r.integers(300, 470), r.integers(14, 34); d.ellipse((x - q, y - q, x + q, y + q), fill=tuple(int(v * .8 + 40) for v in PAL[(col * 5 + 3) % 12]))
+        d.rectangle((40, 40, 472, 170), fill=c); fit(d, (256, 108), WORDS[k % 20], F[col % 3], 400, 150, a); k += 1
+        ctext(d, (256, 486), 'NET WT 14 OZ', font('Oswald-SemiBold', 26), c if col % 3 else a); cell(0, col, im)
+        # 1: cans
+        a, c = pair(); im = Image.new('RGB', (C, C), a); d = ImageDraw.Draw(im)
+        d.rectangle((0, 180, 512, 350), fill=c)
+        for x in (128, 384): fit(d, (x, 262), WORDS[k % 20], F[(col + 1) % 3], 220, 110, a); d.ellipse((x - 46, 366, x + 46, 440), fill=c)
+        k += 1
+        for y0, y1 in ((0, 34), (478, 512)): d.rectangle((0, y0, 512, y1), fill=(176, 178, 182)); d.line((0, y1 if y0 == 0 else y0, 512, y1 if y0 == 0 else y0), fill=(90, 92, 96), width=5)
+        cell(1, col, im)
+        # 2: bottles: cap at the top, label round the belly
+        glass = [(26, 60, 34), (88, 44, 16), (168, 40, 30), (210, 150, 40), (120, 160, 180), (30, 30, 34), (190, 90, 120), (90, 130, 50)][col]
+        a, c = pair(); im = Image.new('RGB', (C, C), glass); d = ImageDraw.Draw(im)
+        d.rectangle((0, 0, 512, 60), fill=c); d.rectangle((0, 236, 512, 440), fill=(234, 226, 204)); d.rectangle((0, 236, 512, 256), fill=a); d.rectangle((0, 420, 512, 440), fill=a)
+        for x in (128, 384): fit(d, (x, 336), WORDS[k % 20], F[(col + 2) % 4], 220, 100, tuple(int(v * .7) for v in a) if lum(a) > 120 else a)
+        k += 1; cell(2, col, im)
+        # 3: snack bags
+        a, c = pair(); im = Image.new('RGB', (C, C), a); d = ImageDraw.Draw(im)
+        d.polygon([(0, 260), (170, 200), (340, 290), (512, 220), (512, 512), (0, 512)], fill=c)
+        for _ in range(7):
+            x, y = r.integers(90, 420), r.integers(330, 460); d.ellipse((x - 52, y - 30, x + 52, y + 30), fill=(226, 172, 70), outline=(170, 110, 40), width=5)
+        for x in range(0, 512, 16): d.rectangle((x, 0, x + 7, 34), fill=(200, 200, 204)); d.rectangle((x, 478, x + 7, 512), fill=(200, 200, 204))
+        fit(d, (256, 130), WORDS[k % 20], F[(col * 3) % 3 if col % 2 else 1], 420, 170, (246, 240, 224) if lum(a) < 130 else (40, 24, 20)); k += 1; cell(3, col, im)
+        # 4: tape boxes and book covers
+        a = [(14, 16, 30), (70, 14, 18), (18, 44, 44), (40, 24, 60), (120, 92, 50), (24, 50, 34), (110, 36, 30), (196, 180, 150)][col]
+        c = [(230, 80, 50), (240, 214, 120), (130, 230, 210), (240, 120, 200), (30, 20, 14), (214, 200, 150), (238, 222, 190), (90, 30, 26)][col]
+        im = Image.new('RGB', (C, C), a); d = ImageDraw.Draw(im)
+        if col < 4:
+            for y in range(180, 512, 4): d.line((0, y, 512, y), fill=tuple(int(a[q] + (c[q] - a[q]) * (y - 180) / 332 * .6) for q in range(3)))
+            d.ellipse((150, 200, 362, 412), fill=c); d.polygon([(190, 512), (230, 250), (282, 250), (322, 512)], fill=tuple(int(v * .4) for v in a)); d.ellipse((226, 200, 286, 268), fill=tuple(int(v * .4) for v in a))
         else:
-            shelves = 5
-            for s in range(shelves):
-                yb = 105 + s * 92
-                x = 14
-                while x < 1005:
-                    if kind == 'books':
-                        w, h = r.integers(7, 18), r.integers(48, 78)
-                    elif kind == 'bottles':
-                        w, h = r.integers(12, 26), r.integers(32, 70)
-                    else:
-                        w, h = r.integers(20, 58), r.integers(26, 72)
-                    hue = r.random(3) * np.array([210, 190, 180]) + 25
-                    c = tuple(int(q) for q in hue * .55 + np.array(wall) * .35)
-                    if r.random() < .9:
-                        d.rectangle((x, yb - h, min(x + w, 1010), yb), fill=c, outline=tuple(int(q * .5) for q in c))
-                        if kind == 'bottles':
-                            d.rectangle((x + w // 3, yb - h - 10, x + 2 * w // 3, yb - h), fill=tuple(int(q * .7) for q in c))
-                    x += w + r.integers(1, 5)
-                d.rectangle((0, yb, 1024, yb + 9), fill=tuple(int(q * .45) for q in wall))
-        arr = np.asarray(im.filter(ImageFilter.GaussianBlur(1.2)), float) / 255
-        yy, xx = np.mgrid[0:512, 0:1024]
-        arr *= (.45 + .75 * np.exp(-((yy - 60) / 330) ** 2))[..., None]
-        save(f'T_Interior_{key}', arr)
+            d.rectangle((40, 40, 472, 472), outline=c, width=8); d.ellipse((186, 230, 326, 370), outline=c, width=10); d.line((256, 200, 256, 400), fill=c, width=8)
+        t = ['NIGHT TIDE', 'THE CELLAR', 'LOW ORBIT', 'NEON HEART', 'SALT ROADS', 'WILD GARDENS', 'THE LODGER', 'TALL SHIPS'][col]
+        fit(d, (256, 110), t, 'BebasNeue' if col < 4 else 'SpecialElite', 400, 130, c); cell(4, col, im)
+        # 5: medicine
+        a = [(40, 120, 190), (200, 60, 60), (60, 150, 100), (230, 140, 40), (120, 80, 160), (30, 80, 120), (210, 80, 130), (70, 160, 170)][col]
+        im = Image.new('RGB', (C, C), (232, 234, 232)); d = ImageDraw.Draw(im)
+        if col % 2: d.rectangle((0, 330, 512, 512), fill=a)
+        else: d.polygon([(330, 0), (512, 0), (512, 512), (190, 512)], fill=a)
+        fit(d, (172, 130), ['ACHELESS', 'COLDEX', 'TUMEASE', 'VITA-C', 'SLEEPWEL', 'DERMOL', 'COUGHNIL', 'EYEBRITE'][col], 'Oswald-SemiBold', 290, 110, a); ctext(d, (150, 250), '24 TABLETS', font('Inter-SemiBold', 34), (70, 76, 84))
+        d.rectangle((60, 380, 100, 460), fill=(255, 255, 255)); d.rectangle((40, 400, 120, 440), fill=(255, 255, 255)); cell(5, col, im)
+    dark, steel = (26, 27, 30), (150, 152, 156)
+    def dev(col, fn):
+        im = Image.new('RGB', (C, C), dark); fn(ImageDraw.Draw(im)); cell(6, col, im)
+    def tv(d):
+        for y in range(0, 512, 6): d.line((0, y, 512, y), fill=(30 + y // 14, 52 + y // 12, 58 + y // 11), width=5)
+        d.polygon([(30, 20), (230, 20), (90, 300), (30, 300)], fill=(74, 96, 100))
+    def radio(d):
+        d.rectangle((0, 0, 512, 512), fill=(96, 62, 36)); d.ellipse((30, 130, 250, 350), fill=(40, 34, 30))
+        for q in range(8): d.ellipse((38 + q * 13, 138 + q * 13, 242 - q * 13, 342 - q * 13), outline=(80, 70, 60), width=4)
+        d.rectangle((290, 130, 480, 210), fill=(226, 206, 150)); d.line((370, 130, 370, 210), fill=(190, 40, 30), width=6)
+        for x in (330, 440): d.ellipse((x - 34, 260, x + 34, 328), fill=(200, 196, 186), outline=(70, 60, 50), width=6)
+    def washer(d):
+        d.rectangle((0, 0, 512, 512), fill=(196, 202, 206)); d.rectangle((20, 80, 200, 430), fill=(60, 74, 88)); d.ellipse((330, 130, 480, 380), fill=(230, 232, 234), outline=(110, 116, 122), width=12); d.line((405, 160, 405, 250), fill=(60, 64, 70), width=14)
+        for x in (240, 290): d.rectangle((x - 16, 200, x + 16, 300), fill=(180, 60, 50) if x == 240 else (60, 140, 90))
+    def till(d):
+        d.rectangle((0, 0, 512, 512), fill=(52, 54, 58)); d.rectangle((40, 40, 472, 140), fill=(10, 40, 24)); ctext(d, (330, 90), '0.00', font('Inter-SemiBold', 78), (90, 240, 140))
+        for y in range(4):
+            for x in range(6): d.rounded_rectangle((44 + x * 72, 176 + y * 78, 102 + x * 72, 236 + y * 78), 8, fill=(196, 60, 50) if x == 5 else (206, 206, 200))
+    def clock(d):
+        d.rectangle((0, 0, 512, 512), fill=(60, 40, 26)); d.ellipse((26, 26, 486, 486), fill=(232, 226, 208), outline=(130, 96, 50), width=18)
+        for h in range(12): d.line((256 + 190 * math.sin(h * math.pi / 6), 256 - 190 * math.cos(h * math.pi / 6), 256 + 165 * math.sin(h * math.pi / 6), 256 - 165 * math.cos(h * math.pi / 6)), fill=(30, 26, 22), width=10)
+        d.line((256, 256, 246, 150), fill=(20, 18, 16), width=14); d.line((256, 256, 250, 90), fill=(20, 18, 16), width=9)
+    def vcr(d):
+        d.rectangle((0, 0, 512, 512), fill=(30, 31, 34)); d.rectangle((30, 90, 330, 250), fill=(14, 14, 16), outline=(70, 72, 76), width=5); ctext(d, (420, 170), '12:00', font('Inter-SemiBold', 54), (90, 230, 210))
+        for x in range(6): d.rectangle((40 + x * 74, 340, 96 + x * 74, 400), fill=(90, 92, 96))
+    def drawers(d):
+        for y in range(5):
+            for x in range(4): d.rectangle((x * 128 + 6, y * 102 + 6, x * 128 + 122, y * 102 + 96), fill=[(150, 160, 160), (170, 90, 60), (90, 120, 140)][(x * 3 + y * 5) % 3]); d.rectangle((x * 128 + 40, y * 102 + 58, x * 128 + 88, y * 102 + 70), fill=(40, 40, 44)); d.rectangle((x * 128 + 36, y * 102 + 22, x * 128 + 92, y * 102 + 46), fill=(224, 220, 206))
+    def paper(d):
+        d.rectangle((0, 0, 512, 512), fill=(206, 200, 184)); ctext(d, (256, 60), 'THE MERCER POST', font('SpecialElite', 50), (30, 28, 26)); d.line((20, 100, 492, 100), fill=(30, 28, 26), width=5)
+        ctext(d, (256, 160), 'THIRD WOMAN MISSING', font('BebasNeue', 64), (24, 22, 22)); d.rectangle((30, 214, 250, 420), fill=(90, 90, 88))
+        for y in range(220, 490, 14): d.line((272, y, 480, y), fill=(120, 116, 108), width=5)
+        for y in range(436, 490, 14): d.line((30, y, 250, y), fill=(120, 116, 108), width=5)
+    for q, fn in enumerate((tv, radio, washer, till, clock, vcr, drawers, paper)): dev(q, fn)
+    for col in range(8):                                 # 7: plain colours, four to a cell
+        im = Image.new('RGB', (C, C)); d = ImageDraw.Draw(im)
+        for q in range(4):
+            c = [(224, 222, 214), (150, 152, 150), (70, 72, 74), (22, 22, 24), (196, 40, 44), (120, 24, 36), (232, 96, 130), (244, 190, 206), (240, 178, 40), (246, 222, 110), (226, 110, 40), (150, 84, 40),
+                 (40, 104, 52), (74, 140, 66), (120, 164, 84), (24, 60, 40), (40, 92, 160), (110, 160, 206), (28, 44, 84), (150, 110, 190), (92, 52, 120), (238, 234, 246), (96, 62, 38), (60, 38, 24),
+                 (180, 132, 80), (214, 180, 130), (12, 110, 110), (170, 214, 206), (206, 60, 160), (250, 250, 244), (44, 34, 30), (100, 100, 92)][col * 4 + q]
+            d.rectangle((q % 2 * 256, q // 2 * 256, q % 2 * 256 + 256, q // 2 * 256 + 256), fill=c)
+        cell(7, col, im)
+    save('T_Goods', (np.asarray(sheet, float) / 255) ** 1.25, None)
+
+
+def interiors():
+    """Back walls of the shops, drawn in metres (9.4 x 3.0). The fittings in front of them are real geometry: see shops.py."""
+    PX, PZ = 2048, 1024
+    def page(wall, W=9.4, H=3.0):
+        im = Image.new('RGB', (PX, PZ), wall); d = ImageDraw.Draw(im)
+        X, Z = lambda x: x / W * PX, lambda z: (1 - z / H) * PZ
+        def rect(x0, z0, x1, z1, fill=None, outline=None, width=1): d.rectangle((X(x0), Z(z1), X(x1), Z(z0)), fill=fill, outline=outline, width=width)
+        def oval(x, z, r, fill=None, outline=None, width=1): d.ellipse((X(x - r), Z(z + r), X(x + r), Z(z - r)), fill=fill, outline=outline, width=width)
+        def line(pts, fill, w=.02): d.line([(X(x), Z(z)) for x, z in pts], fill=fill, width=max(1, int(w / W * PX)))
+        def text(x, z, t, f, h, fill, wmax=9):            # h = height in metres; squeezed so it is undistorted on the wall
+            ff = font(f, 160); l, tp, rr, bt = ff.getbbox(t); tm = Image.new('L', (rr - l + 8, bt - tp + 8)); ImageDraw.Draw(tm).text((4 - l, 4 - tp), t, font=ff, fill=255)
+            wm = h * tm.width / tm.height
+            if wm > wmax: h, wm = h * wmax / wm, wmax
+            tm = tm.resize((max(1, int(wm / W * PX)), max(1, int(h / H * PZ))), Image.LANCZOS)
+            im.paste(Image.new('RGB', tm.size, fill), (int(X(x) - tm.width / 2), int(Z(z) - tm.height / 2)), tm)
+        return im, rect, oval, line, text
+    def tiles(rect, line, z0, z1, s, grout, W=9.4):
+        for x in np.arange(0, W + s, s): line([(x, z0), (x, z1)], grout, .010)
+        for z in np.arange(z0, z1 + .001, s): line([(0, z), (W, z)], grout, .008)
+    def bricks(rect, z0, z1, a, seed, W=9.4):
+        r = np.random.default_rng(seed)
+        for i, z in enumerate(np.arange(z0, z1, .085)):
+            for x in np.arange(-.12 * (i % 2), W, .24): rect(x + .006, z + .006, x + .234, z + .079, tint(a, r.uniform(.72, 1.12)))
+    def tint(c, k): return tuple(int(min(255, v * k)) for v in c)
+    def frame(rect, x, z, w, h, inner, edge=(40, 28, 20)): rect(x - w / 2 - .04, z - h / 2 - .04, x + w / 2 + .04, z + h / 2 + .04, edge); rect(x - w / 2, z - h / 2, x + w / 2, z + h / 2, inner)
+    def books(rect, x0, x1, z, hmax, r):
+        x = x0
+        while x < x1 - .03:
+            w, h = r.uniform(.022, .055), hmax * r.uniform(.68, .98); base = np.array([(112, 40, 34), (40, 60, 90), (52, 84, 60), (150, 118, 66), (70, 46, 34), (170, 156, 124), (90, 50, 84)][r.integers(7)]) * r.uniform(.6, 1.15)
+            c = tuple(int(min(255, v)) for v in base); rect(x, z, min(x + w, x1), z + h, c); rect(x + w * .15, z + h * .72, x + w * .85, z + h * .80, tuple(min(255, int(v * 1.5 + 30)) for v in c)); x += w + .003
+            if r.random() < .06: x += r.uniform(.05, .16)
+    out = {}
+    # ---- laundry
+    im, rect, oval, line, text = page((152, 178, 186)); tiles(rect, line, 0, 2.2, .15, (126, 152, 160)); rect(0, 2.2, 9.4, 3, (206, 214, 210)); rect(0, 2.16, 9.4, 2.24, (36, 96, 130))
+    text(3.0, 2.60, 'WASH · DRY · FOLD', 'Righteous', .34, (30, 86, 122)); frame(rect, 6.4, 2.60, 1.5, .52, (240, 238, 226), (36, 96, 130)); text(6.4, 2.70, 'WASH 2.50', 'Oswald-SemiBold', .13, (40, 40, 44)); text(6.4, 2.49, 'DRY 0.50 / 10 MIN', 'Oswald-SemiBold', .13, (40, 40, 44)); oval(8.4, 2.6, .20, (238, 236, 228), (40, 44, 48), 7); line([(8.4, 2.6), (8.4, 2.75)], (30, 30, 34), .02); line([(8.4, 2.6), (8.32, 2.67)], (30, 30, 34), .03); out['Laundry'] = im
+    # ---- noodle bar
+    im, rect, oval, line, text = page((158, 78, 34)); r = np.random.default_rng(3)
+    for x in np.arange(0, 9.4, .16): rect(x, 0, x + .152, 1.25, tint((92, 50, 26), r.uniform(.75, 1.05)))
+    rect(0, 1.22, 9.4, 1.32, (60, 30, 16)); rect(2.6, 1.32, 5.4, 2.25, (30, 18, 12)); rect(2.7, 1.35, 5.3, 2.15, (230, 170, 90)); rect(2.7, 1.35, 5.3, 1.62, (120, 118, 112))
+    for k in range(5): rect(2.62 + k * .556, 1.86, 2.62 + k * .556 + .54, 2.36, (150, 28, 22)); oval(2.89 + k * .556, 2.10, .13, (236, 220, 190)); oval(2.89 + k * .556, 2.10, .085, (150, 28, 22))
+    for k, t in enumerate(('BEEF BONE  11', 'MISO  9', 'PORK BELLY  12', 'TOFU  8', 'SPICY  10', 'DUMPLINGS  6')):
+        x = [.55, 1.15, 1.75, 6.15, 6.75, 7.35][k]; frame(rect, x, 1.95, .44, .92, (232, 216, 176), (70, 34, 18)); rect(x - .17, 2.22, x + .17, 2.27, (160, 36, 28))
+        for q, w in enumerate(t.split('  ')): text(x, 2.05 - q * .36, w, 'SpecialElite' if q == 0 else 'BebasNeue', .10 if q == 0 else .22, (44, 24, 16), .40)
+    text(8.4, 2.1, 'RAMEN', 'Righteous', .30, (246, 206, 130), 1.4); out['Noodle'] = im
+    # ---- repairs
+    im, rect, oval, line, text = page((92, 142, 130)); rect(.4, 1.15, 5.2, 2.75, (176, 150, 112))
+    for x in np.arange(.5, 5.2, .10):
+        for z in np.arange(1.25, 2.72, .10): oval(x, z, .008, (120, 98, 70))
+    r = np.random.default_rng(4)
+    for k in range(22):                                   # tools on the pegboard
+        x, z, h, c = .7 + (k % 11) * .43, 2.5 if k < 11 else 1.85, r.uniform(.26, .44), [(190, 40, 34), (40, 44, 48), (226, 170, 40), (50, 90, 150)][r.integers(4)]
+        kind = r.integers(3)
+        rect(x - .022, z - h, x + .022, z - h * .45, c); rect(x - .010, z - h * .45, x + .010, z, (172, 176, 180))
+        if kind == 0: oval(x, z, .055, (172, 176, 180)); rect(x - .02, z, x + .02, z + .06, (176, 150, 112))
+        if kind == 1: rect(x - .10, z - .04, x + .10, z + .03, (110, 112, 116))
+    text(6.9, 2.45, 'FIXED TODAY', 'BebasNeue', .30, (238, 230, 200)); text(6.9, 2.12, 'OR FIXED TOMORROW', 'BebasNeue', .18, (238, 230, 200)); rect(5.6, 1.1, 8.9, 1.14, (60, 44, 30)); out['Repair'] = im
+    # ---- books
+    im, rect, oval, line, text = page((70, 48, 32)); r = np.random.default_rng(5)
+    for k in range(6):
+        rect(k * 1.57 + .03, .08, k * 1.57 + 1.53, 2.75, (40, 26, 18))
+        for q in range(7): z = .12 + q * .37; books(rect, k * 1.57 + .08, k * 1.57 + 1.48, z, .33, r); rect(k * 1.57 + .03, z - .035, k * 1.57 + 1.53, z, (92, 62, 40))
+    out['Books'] = im
+    # ---- pharmacy
+    im, rect, oval, line, text = page((206, 222, 214)); rect(0, 2.42, 9.4, 3, (30, 122, 84)); text(4.0, 2.70, 'PRESCRIPTIONS', 'Oswald-SemiBold', .27, (240, 248, 242)); rect(7.55, 2.62, 8.05, 2.78, (240, 248, 242)); rect(7.72, 2.48, 7.88, 2.92, (240, 248, 242))
+    r = np.random.default_rng(6)
+    for q in range(6):
+        z = .55 + q * .30; x = .3
+        while x < 7.0:
+            w, h = r.uniform(.07, .17), r.uniform(.12, .23); c = [(236, 238, 236), (196, 214, 226), (226, 200, 196), (206, 226, 206), (240, 226, 190)][r.integers(5)]
+            if r.random() < .93: rect(x, z, x + w, z + h, c); rect(x, z + h * .2, x + w, z + h * .48, [(50, 110, 170), (190, 60, 56), (60, 140, 96), (220, 140, 50), (120, 90, 160)][r.integers(5)])
+            x += w + .012
+        rect(.25, z - .03, 7.05, z, (150, 164, 158))
+    out['Pharmacy'] = im
+    # ---- pawn shop
+    im, rect, oval, line, text = page((112, 74, 44)); r = np.random.default_rng(7)
+    for x in np.arange(0, 9.4, .30): rect(x, 0, x + .285, 3, tint((112, 74, 44), r.uniform(.78, 1.05)))
+    text(2.6, 2.62, 'WE BUY GOLD', 'BebasNeue', .34, (246, 200, 70)); text(6.4, 2.62, 'NO QUESTIONS', 'BebasNeue', .24, (238, 226, 200))
+    for k in range(5): frame(rect, 5.6 + k * .72, 1.95, .50, .38 + .1 * (k % 2), [(80, 110, 120), (140, 120, 70), (60, 80, 60), (150, 90, 70), (90, 90, 120)][k], (150, 116, 50)); rect(5.42 + k * .72, 1.80, 5.78 + k * .72, 1.90, (50, 60, 44))
+    out['Pawn'] = im
+    # ---- video rental
+    im, rect, oval, line, text = page((66, 38, 104)); r = np.random.default_rng(8); rect(0, 2.46, 9.4, 3., (24, 16, 44)); text(2.9, 2.72, 'NEW RELEASES', 'Monoton', .26, (255, 110, 210), 3.6); text(7.2, 2.72, 'HORROR', 'Monoton', .26, (110, 220, 255), 2.4)
+    for k in range(6): c = [(170, 40, 40), (30, 90, 110), (200, 150, 50), (40, 40, 60), (120, 50, 120), (50, 110, 70)][k]; x = .7 + k * 1.5; frame(rect, x, 2.02, .56, .80, c, (12, 10, 18)); oval(x, 2.08, .17, tuple(min(255, v + 70) for v in c)); rect(x - .07, 1.64, x + .07, 2.06, tuple(v // 3 for v in c)); text(x, 2.32, ['THE CELLAR', 'LOW ORBIT', 'DUST', 'NIGHT TIDE', 'NEON HEART', 'THE LODGER'][k], 'BebasNeue', .10, (246, 236, 214), .50)
+    out['Video'] = im
+    # ---- cafe
+    im, rect, oval, line, text = page((60, 34, 24)); bricks(rect, 0, 3, (132, 70, 48), 9); frame(rect, 3.4, 2.05, 2.7, 1.15, (26, 32, 30), (110, 74, 44)); text(3.4, 2.48, 'Vesper', 'Pacifico', .26, (238, 232, 216))
+    for k, (a, p) in enumerate((('coffee', '2'), ('flat white', '3'), ('mocha', '3.5'), ('pie of the day', '4'), ('soup', '5'), ('toast', '2'))): x, z = 2.65 + (k % 2) * 1.45, 2.22 - (k // 2) * .22; text(x, z, a, 'SpecialElite', .11, (226, 222, 206), .9); text(x + .58, z, p, 'SpecialElite', .10, (238, 190, 110), .3)
+    for k, x in enumerate((.7, 1.4, 5.7, 6.5, 7.4)): frame(rect, x, 2.0 + .12 * (k % 2), .42, .52, [(170, 150, 110), (90, 110, 100), (180, 120, 80), (70, 80, 96), (150, 60, 50)][k], (26, 18, 14))
+    out['Cafe'] = im
+    # ---- florist
+    im, rect, oval, line, text = page((104, 138, 100)); r = np.random.default_rng(10)
+    for x in np.arange(0, 9.4, .22): rect(x, 0, x + .21, 1.1, tint((196, 206, 184), r.uniform(.88, 1.05)))
+    rect(0, 1.08, 9.4, 1.16, (228, 232, 214)); text(6.9, 2.45, 'with sympathy', 'Pacifico', .30, (238, 236, 220))
+    for cx in (1.2, 2.6, 4.1):                            # wreaths
+        for k in range(150): a = r.uniform(0, 6.283); q = .30 + r.normal(0, .045); oval(cx + q * math.cos(a), 2.05 + q * math.sin(a), r.uniform(.02, .045), tint((40, 84, 44), r.uniform(.6, 1.2)))
+        for k in range(26): a = r.uniform(0, 6.283); q = .30 + r.normal(0, .03); oval(cx + q * math.cos(a), 2.05 + q * math.sin(a), .032, [(238, 232, 226), (190, 40, 60), (238, 200, 210)][r.integers(3)])
+    out['Florist'] = im
+    # ---- the mart: a wall of lit coolers, 7.5 m a repeat
+    im, rect, oval, line, text = page((226, 232, 234), 7.5, 3.1); r = np.random.default_rng(11); rect(0, 2.30, 7.5, 3.1, (20, 78, 150)); rect(0, 2.26, 7.5, 2.32, (238, 60, 50))
+    for k, t in enumerate(('BEER', 'SODA', 'MILK', 'JUICE', 'ICE')): text(.75 + k * 1.5, 2.66, t, 'Oswald-SemiBold', .26, (244, 246, 248))
+    for k in range(10):
+        x0 = k * .75 + .03; rect(x0, .10, x0 + .69, 2.20, (44, 48, 52)); rect(x0 + .04, .16, x0 + .65, 2.14, (196, 214, 222))
+        for q in range(6):
+            z = .20 + q * .325; c = np.array([(40, 110, 60), (180, 40, 40), (226, 228, 230), (236, 150, 50), (40, 90, 170), (120, 70, 30)][r.integers(6)]); x = x0 + .06
+            while x < x0 + .60: w = .062; cc = tint(c, r.uniform(.8, 1.1)); h = [.24, .14, .22, .20][(k + q) % 4]; rect(x, z, x + w, z + h * .78, cc); rect(x + w * .25, z + h * .78, x + w * .75, z + h, tuple(v // 2 for v in cc)); rect(x, z + h * .28, x + w, z + h * .52, (236, 232, 220)); x += .072
+            rect(x0 + .04, z - .022, x0 + .65, z, (120, 126, 132))
+        rect(x0 + .62, .8, x0 + .645, 1.5, (210, 214, 218)); line([(x0 + .12, .2), (x0 + .34, 2.1)], (214, 228, 234), .03)
+    out['Mart'] = im
+    for i, (key, im) in enumerate(out.items()):
+        arr = np.asarray(im.filter(ImageFilter.GaussianBlur(.8)), float) / 255
+        yy, xx = np.mgrid[0:PZ, 0:PX]
+        n = noise(PX, 1.5, 200 + i, h=PZ)
+        arr = arr ** 1.15 * (.42 + .66 * np.exp(-((yy - 170) / 620) ** 2))[..., None] * (.82 + .30 * n)[..., None]
+        save(f'T_Interior_{key}', arr * {'Pharmacy': .72, 'Mart': .74, 'Laundry': .88}.get(key, 1.))      # white walls would burn out
 
 
 def windows():
@@ -581,9 +837,10 @@ JOBS = {
     'metal': lambda: (metal('T_MetalPaint', (.42, .42, .42), 65, rust=.42), metal('T_MetalRust', (.20, .185, .17), 68, rust=.85, smooth=.3)),
     'wood': lambda: wood('T_Wood', (.26, .17, .10), 77),
     'rope': lambda: rope('T_Rope'),
+    'cloth': lambda: (cloth(), rooms(), plate()),
     'woman': lambda: (dress(), hair(), skin(), face()),
     'small': lambda: (blood(), bag(), cardboard(), windows(), posters()),
-    'ripples': ripples, 'signs': signs, 'interiors': interiors, 'phone': phone,
+    'ripples': ripples, 'signs': signs, 'goods': goods, 'interiors': interiors, 'phone': phone,
 }
 
 if __name__ == '__main__':

@@ -784,6 +784,64 @@
    "bright": 1.0
   },
   {
+   "name": "HeadLamp",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.46,
+    "g": 0.48,
+    "b": 0.5,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.94,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Plate",
+   "tex": "T_Plate",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.45,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
    "name": "LampAmber",
    "tex": "",
    "normalTex": "",
@@ -1017,18 +1075,18 @@
   },
   {
    "name": "Floor",
-   "tex": "",
-   "normalTex": "",
+   "tex": "T_Lino",
+   "normalTex": "T_Lino_N",
    "normal": 1.0,
    "color": {
-    "r": 0.3,
-    "g": 0.31,
-    "b": 0.3,
+    "r": 1,
+    "g": 1,
+    "b": 1,
     "a": 1.0
    },
    "metallic": 0.0,
-   "smoothness": 0.75,
-   "smoothFromAlbedo": false,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
    "emission": {
     "r": 0,
     "g": 0,
@@ -1046,13 +1104,13 @@
   },
   {
    "name": "Ceiling",
-   "tex": "",
-   "normalTex": "",
+   "tex": "T_CeilingTile",
+   "normalTex": "T_CeilingTile_N",
    "normal": 1.0,
    "color": {
-    "r": 0.42,
-    "g": 0.43,
-    "b": 0.42,
+    "r": 1,
+    "g": 1,
+    "b": 1,
     "a": 1.0
    },
    "metallic": 0.0,
@@ -1087,6 +1145,93 @@
    "metallic": 0.0,
    "smoothness": 1.0,
    "smoothFromAlbedo": true,
+   "emission": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 1.0
+   },
+   "emissionStrength": 0,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Goods",
+   "tex": "T_Goods",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.52,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1,
+    "g": 1,
+    "b": 1,
+    "a": 1.0
+   },
+   "emissionStrength": 0.3,
+   "emissionTex": "T_Goods",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "Lantern",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.75,
+    "g": 0.22,
+    "b": 0.1,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.3,
+   "smoothFromAlbedo": false,
+   "emission": {
+    "r": 1.0,
+    "g": 0.3,
+    "b": 0.1,
+    "a": 1.0
+   },
+   "emissionStrength": 1.9,
+   "emissionTex": "",
+   "mode": "opaque",
+   "cutoff": 0.5,
+   "twoSided": false,
+   "wet": 0.0,
+   "unlit": false,
+   "bright": 1.0
+  },
+  {
+   "name": "ShopWhite",
+   "tex": "",
+   "normalTex": "",
+   "normal": 1.0,
+   "color": {
+    "r": 0.52,
+    "g": 0.54,
+    "b": 0.53,
+    "a": 1.0
+   },
+   "metallic": 0.0,
+   "smoothness": 0.55,
+   "smoothFromAlbedo": false,
    "emission": {
     "r": 0,
     "g": 0,
@@ -1230,8 +1375,8 @@
     "a": 1.0
    },
    "metallic": 0.0,
-   "smoothness": 0.55,
-   "smoothFromAlbedo": false,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
    "emission": {
     "r": 0,
     "g": 0,
@@ -1253,13 +1398,13 @@
    "normalTex": "",
    "normal": 1.0,
    "color": {
-    "r": 0.01,
-    "g": 0.009,
-    "b": 0.01,
+    "r": 0.011,
+    "g": 0.01,
+    "b": 0.011,
     "a": 1.0
    },
    "metallic": 0.0,
-   "smoothness": 0.6,
+   "smoothness": 0.22,
    "smoothFromAlbedo": false,
    "emission": {
     "r": 0,
@@ -1307,18 +1452,18 @@
   },
   {
    "name": "Glove",
-   "tex": "",
-   "normalTex": "",
-   "normal": 1.0,
+   "tex": "T_Leather",
+   "normalTex": "T_Leather_N",
+   "normal": 0.6,
    "color": {
-    "r": 0.03,
-    "g": 0.024,
-    "b": 0.021,
+    "r": 0.17,
+    "g": 0.115,
+    "b": 0.09,
     "a": 1.0
    },
    "metallic": 0.0,
-   "smoothness": 0.52,
-   "smoothFromAlbedo": false,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
    "emission": {
     "r": 0,
     "g": 0,
@@ -1336,18 +1481,18 @@
   },
   {
    "name": "Coat",
-   "tex": "",
-   "normalTex": "",
-   "normal": 1.0,
+   "tex": "T_Cloth",
+   "normalTex": "T_Cloth_N",
+   "normal": 0.7,
    "color": {
-    "r": 0.052,
-    "g": 0.056,
-    "b": 0.066,
+    "r": 0.44,
+    "g": 0.47,
+    "b": 0.56,
     "a": 1.0
    },
    "metallic": 0.0,
-   "smoothness": 0.3,
-   "smoothFromAlbedo": false,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
    "emission": {
     "r": 0,
     "g": 0,
@@ -1365,18 +1510,18 @@
   },
   {
    "name": "UmbrellaCloth",
-   "tex": "",
-   "normalTex": "",
+   "tex": "T_Nylon",
+   "normalTex": "T_Nylon_N",
    "normal": 1.0,
    "color": {
-    "r": 0.014,
-    "g": 0.015,
-    "b": 0.019,
+    "r": 0.7,
+    "g": 0.75,
+    "b": 0.95,
     "a": 1.0
    },
    "metallic": 0.0,
-   "smoothness": 0.62,
-   "smoothFromAlbedo": false,
+   "smoothness": 1.0,
+   "smoothFromAlbedo": true,
    "emission": {
     "r": 0,
     "g": 0,
@@ -1423,17 +1568,17 @@
   },
   {
    "name": "Handle",
-   "tex": "",
-   "normalTex": "",
+   "tex": "T_Wood",
+   "normalTex": "T_Wood_N",
    "normal": 1.0,
    "color": {
-    "r": 0.1,
-    "g": 0.045,
-    "b": 0.02,
+    "r": 0.62,
+    "g": 0.4,
+    "b": 0.28,
     "a": 1.0
    },
    "metallic": 0.0,
-   "smoothness": 0.75,
+   "smoothness": 0.78,
    "smoothFromAlbedo": false,
    "emission": {
     "r": 0,

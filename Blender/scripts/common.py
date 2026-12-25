@@ -13,6 +13,9 @@ MODELS = os.path.join(ROOT, 'Assets', 'Art', 'Models')
 
 # name -> tex, normal scale, colour tint, metallic, smoothness scale, tile (metres per repeat),
 # emis (r,g,b,strength) / emis_tex, mode (opaque|clip|blend), two_sided, wet (rain ripples)
+KNOT_LENGTH = .165                                       # how tall the noose knot is
+ROPE_EXIT = .150                                         # where the standing rope leaves it; LimpWoman.RopeExit
+
 MATS = {
     'BrickRed': dict(tex='T_BrickRed', tile=2.0), 'BrickDark': dict(tex='T_BrickDark', tile=2.0),
     'BrickTan': dict(tex='T_BrickTan', tile=2.0), 'Concrete': dict(tex='T_Concrete', tile=3.0),
@@ -28,20 +31,22 @@ MATS = {
     'CarPaint': dict(color=(.030, .036, .050), smooth=.93, metal=.35), 'CarPaint2': dict(color=(.10, .012, .012), smooth=.93, metal=.35),
     'CarPaint3': dict(color=(.13, .13, .135), smooth=.92, metal=.5), 'CarGlass': dict(color=(.008, .010, .014), smooth=.97),
     'Chrome': dict(color=(.55, .56, .58), smooth=.85, metal=1.), 'LampRed': dict(color=(.16, .008, .008), smooth=.9),
+    'HeadLamp': dict(color=(.46, .48, .50), smooth=.94), 'Plate': dict(tex='T_Plate', smooth=.45),
     'LampAmber': dict(color=(.5, .20, .02), smooth=.9, emis=(1, .42, .05, 0.0)),
     'Glass': dict(color=(.03, .045, .055), alpha=.22, smooth=.97, mode='blend'),
     'LampLens': dict(color=(.9, .8, .6), emis=(1., .66, .32, 9.)), 'BulbCold': dict(color=(.8, .9, 1.), emis=(.70, .85, 1., 8.)),
     'TubeWhite': dict(color=(.9, .95, 1.), emis=(.86, .95, 1., 6.)),
     'WindowDark': dict(tex='T_Window_Dark', smooth=1.), 'WindowLit': dict(tex='T_Window_Lit', emis_tex='T_Window_Lit', emis=(1, 1, 1, 1.5)),
     'Poster': dict(tex='T_Poster', smooth=.4),
-    'Floor': dict(color=(.30, .31, .30), smooth=.75), 'Ceiling': dict(color=(.42, .43, .42), smooth=.2), 'Counter': dict(tex='T_Wood', tile=1.2, color=(.8, .75, .7)),
+    'Floor': dict(tex='T_Lino', tile=1.8), 'Ceiling': dict(tex='T_CeilingTile', tile=1.2, smooth=.2), 'Counter': dict(tex='T_Wood', tile=1.2, color=(.8, .75, .7)),
+    'Goods': dict(tex='T_Goods', emis_tex='T_Goods', emis=(1, 1, 1, .30), smooth=.52), 'Lantern': dict(color=(.75, .22, .10), emis=(1., .30, .10, 1.9), smooth=.3), 'ShopWhite': dict(color=(.52, .54, .53), smooth=.55),
     'Rope': dict(tex='T_Rope', normal=1.4), 'Dress': dict(tex='T_Dress', mode='clip', two_sided=True, smooth=.42),
-    'Hair': dict(tex='T_Hair', mode='clip', two_sided=True, smooth=.62, cutoff=.35), 'Skin': dict(tex='T_Skin', tile=.6), 'Face': dict(tex='T_Face', smooth=.55),
-    'Scalp': dict(color=(.010, .009, .010), smooth=.6),
+    'Hair': dict(tex='T_Hair', mode='clip', two_sided=True, smooth=.62, cutoff=.35), 'Skin': dict(tex='T_Skin', tile=.6), 'Face': dict(tex='T_Face'),
+    'Scalp': dict(color=(.011, .010, .011), smooth=.22),
     'Blood': dict(tex='T_Blood', mode='blend', smooth=.90),
-    'Glove': dict(color=(.030, .024, .021), smooth=.52), 'Coat': dict(color=(.052, .056, .066), smooth=.30),
-    'UmbrellaCloth': dict(color=(.014, .015, .019), smooth=.62, two_sided=True), 'UmbrellaMetal': dict(color=(.25, .25, .27), smooth=.75, metal=1.),
-    'Handle': dict(color=(.10, .045, .02), smooth=.75),
+    'Glove': dict(tex='T_Leather', color=(.17, .115, .09), tile=.075, normal=.6), 'Coat': dict(tex='T_Cloth', color=(.44, .47, .56), tile=.075, normal=.7),
+    'UmbrellaCloth': dict(tex='T_Nylon', color=(.70, .75, .95), tile=.35, two_sided=True), 'UmbrellaMetal': dict(color=(.25, .25, .27), smooth=.75, metal=1.),
+    'Handle': dict(tex='T_Wood', color=(.62, .40, .28), tile=.30, smooth=.78),
     'PhoneBody': dict(color=(.010, .010, .012), smooth=.88), 'PhoneScreen': dict(tex='T_Phone_Feed', unlit=True, bright=1.15),
     'PhoneOverlay': dict(tex='T_Phone_Torch', unlit=True, bright=1.15),
     'PhoneBar': dict(tex='T_Phone_Bar', unlit=True, bright=1.15),
@@ -146,6 +151,13 @@ class MB:
         self.mtx = mtx
         return self
 
+    def at_(self, x, y, z):                              # nested move, undone by back_()
+        self._keep, self.mtx = self.mtx, self.mtx @ Matrix.Translation((x, y, z))
+        return self
+
+    def back_(self):
+        self.mtx = self._keep
+
     def poly(self, pts, mat, uv=None, smooth=False):
         pts = [Vector(p) for p in pts]
         if uv is None:
@@ -225,7 +237,7 @@ class MB:
         if caps:
             self.poly(rings[0][0], mat); self.poly(rings[-1][0][::-1], mat)
 
-    def build(self, coll=None, weld=False):
+    def build(self, coll=None, weld=None):
         me = bpy.data.meshes.new(self.name)
         me.from_pydata(self.v, [], self.f)
         names = list(dict.fromkeys(self.m))
@@ -237,10 +249,11 @@ class MB:
         uv = me.uv_layers.new(name='UVMap')
         uv.data.foreach_set('uv', [c for f in self.uv for p in f for c in p])
         me.validate(); me.update()
-        if weld:
+        if weld is not False and (weld or any(self.s)):       # curved surfaces must share vertices to shade smoothly; flat ones may be two-sided
             bm = bmesh.new(); bm.from_mesh(me)
-            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+            bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if weld or all(f.smooth for f in v.link_faces)], dist=1e-5)
             bm.to_mesh(me); bm.free()
+            me.set_sharp_from_angle(angle=math.radians(62))
         ob = bpy.data.objects.new(self.name, me)
         (coll or bpy.context.scene.collection).objects.link(ob)
         return ob

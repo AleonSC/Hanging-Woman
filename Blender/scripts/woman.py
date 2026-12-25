@@ -24,7 +24,7 @@ def body_sdf():
     add((0, .01, 1.03), (0, .012, 1.20), .092, .078)
     add((0, .012, 1.20), (0, .010, 1.36), .080, .098)
     add((-.075, .012, 1.40), (.075, .012, 1.40), .070, .070)
-    add((0, .016, 1.42), (0, .012, 1.60), .052, .0455, .035)
+    add((0, .016, 1.42), (0, .014, 1.565), .052, .0440, .035)
     for s in (-1, 1):
         m = lambda n: mir(J[n], s)
         add((s * .045, .012, 1.485), mir((.150, .012, 1.462), s), .036, .037, .035)
@@ -34,13 +34,15 @@ def body_sdf():
         add(m('hip'), m('knee'), .078, .0455, .03)
         add(m('knee'), (s * .083, .026, .42), .0440, .0480, .02)
         add((s * .083, .026, .42), m('ankle'), .0480, .0275, .02)
-        add(m('ankle'), (s * .080, .034, .125), .0300, .0270, .015)
-        add(m('ankle'), (s * .083, -.030, .062), .0270, .0250, .02)
-        add((s * .070, -.030, .058), (s * .098, -.028, .060), .0200, .0180, .015)
-        for i in range(5):                               # toes
-            x = .064 + i * .0095
-            L = 1 - i * .10
-            add((s * x, -.036, .046), (s * x, -.040 - .024 * L, .046 - .036 * L), .0095 - .0008 * i, .0075 - .0008 * i, .006)
+        X = lambda x, y, z: (s * x, y, z)                # her feet point straight down, big toe on the inside
+        add(m('ankle'), X(.081, .050, .128), .0300, .0245, .015)
+        add(m('ankle'), X(.068, -.022, .074), .0265, .0185, .02)
+        add(m('ankle'), X(.098, -.012, .082), .0245, .0155, .02)
+        add(X(.081, .050, .128), X(.100, .006, .086), .0220, .0150, .02)
+        add(X(.068, -.022, .074), X(.100, -.013, .082), .0175, .0145, .012)
+        for x, y, z, L, r0, r1 in ((.0655, -.026, .062, .050, .0118, .0098), (.0835, -.024, .064, .046, .0088, .0070), (.0955, -.021, .067, .041, .0082, .0066), (.1060, -.017, .071, .035, .0077, .0062), (.1150, -.012, .076, .029, .0072, .0060)):
+            a, c = X(x, y, z), X(x + .001, y - L * .42, z - L * .62)
+            add(a, c, r0, r1 + .0006, .0035); add(c, X(x + .001, y - L * .56, z - L), r1 + .0006, r1, .003)
         w = np.array(m('wrist'))
         d = np.array([s * .055, -.12, -1.]); d /= np.linalg.norm(d)
         across = np.array([s * .15, -.98, .10]); across /= np.linalg.norm(across)   # knuckle row runs front to back
@@ -85,8 +87,13 @@ def head_sdf():
         d = smin(d, ell(Q, c + (.043, -.052, -.030), (.022, .024, .014)), .018)  # cheekbones
         d = smin(d, cap(Q, c + (.008, -.080, .018), c + (.048, -.064, .020), .0095, .0075), .014)
         d = smax(d, -ell(Q, c + (.0325, -.092, -.004), (.0195, .022, .0140)), .010)
-        d = np.minimum(d, ell(Q, c + (.0325, -.068, -.004), (.0130, .0130, .0130)))
-        d = smax(d, -ell(P, c + (0, -.090, -.066), (.0150, .036, .0215)), .008)  # slack mouth
+        d = np.minimum(d, ell(Q, c + (.0325, -.0690, -.004), (.0130, .0130, .0130)))
+        lid = ell(Q, c + (.0325, -.0690, -.004), (.0162, .0152, .0152))          # heavy upper lids, half down
+        d = smin(d, np.maximum(lid, (c[2] + .0010 - (Q[..., 0] - .0325) * .12) - P[..., 2]), .003)
+        d = smin(d, np.maximum(ell(Q, c + (.0325, -.0690, -.004), (.0158, .0146, .0150)), P[..., 2] - (c[2] - .0125)), .003)
+        d = smin(d, cap(Q, c + (0, -.0835, -.0475), c + (.0165, -.0745, -.0560), .0050, .0035), .006)      # lips
+        d = smin(d, cap(Q, c + (0, -.0790, -.0850), c + (.0155, -.0725, -.0740), .0054, .0035), .006)
+        d = smax(d, -ell(P, c + (0, -.090, -.066), (.0135, .036, .0165)), .005)  # slack mouth
         d = smin(d, cap(P, (0, .014, 1.50), (0, .016, 1.64), .049, .046), .03)
         return d
     return fn
@@ -94,38 +101,50 @@ def head_sdf():
 
 def dress():
     secs = [  # z, half-width x, half-depth y, centre y, fold amplitude
-        (1.500, .078, .064, .014, 0), (1.492, .112, .076, .014, 0), (1.470, .172, .092, .012, .002), (1.435, .188, .108, .010, .003), (1.380, .172, .124, .006, .004),
-        (1.320, .160, .130, .004, .005), (1.240, .146, .118, .006, .006), (1.160, .140, .110, .008, .008), (1.080, .162, .124, .010, .010), (1.000, .186, .138, .012, .013),
+        (1.380, .170, .124, .006, .004), (1.320, .160, .130, .004, .005), (1.240, .146, .118, .006, .006), (1.160, .140, .110, .008, .008), (1.080, .162, .124, .010, .010), (1.000, .186, .138, .012, .013),
         (.900, .200, .152, .012, .018), (.800, .212, .166, .012, .023), (.700, .224, .180, .010, .028), (.600, .237, .194, .008, .032), (.500, .250, .207, .006, .036),
         (.410, .261, .218, .004, .040), (.330, .270, .226, .002, .043)]
     b = MB('Dress')
     seg = 72
-    z0, z1 = secs[-1][0], secs[0][0]
-    R = []
+    z0, z1 = secs[-1][0], 1.53
+    ang = [2 * math.pi * k / seg - math.pi / 2 for k in range(seg)]          # u = 0 at her front
+    R, V = [], []
     for z, rx, ry, cy, amp in secs:
         ring = []
-        for k in range(seg):
-            a = 2 * math.pi * k / seg - math.pi / 2          # u = 0 at her front
+        for a in ang:
             f = amp * (math.sin(9 * a + 1.3 + (1.5 - z) * 1.1) * .65 + math.sin(14 * a + .4) * .35 + .25 * math.sin(5 * a + 2 + z * 3))
-            ring.append((math.cos(a) * (rx + f), cy + math.sin(a) * (ry + f), z + .012 * math.sin(3 * a + 1) * (z < .5)))
-        R.append(ring)
+            ring.append(Vector((math.cos(a) * (rx + f), cy + math.sin(a) * (ry + f), z + .012 * math.sin(3 * a + 1) * (z < .5))))
+        R.append(ring); V.append((z - z0) / (z1 - z0))
+    mix = lambda p, q, t: p + (q - p) * t
+    base, top = list(R[0]), 7                            # yoke: up the chest, over the shoulders, in to a wide torn neckline
+    for i in range(1, top + 1):
+        t = i / top
+        ring = []
+        for k, a in enumerate(ang):
+            ca, sa = math.cos(a), math.sin(a)
+            c = abs(ca) ** 1.4
+            P = [base[k],
+                 Vector((ca * mix(.172, .212, c), .008 + sa * mix(.119, .080, c), mix(1.432, 1.486, c))),
+                 Vector((ca * mix(.150, .158, c), .012 + sa * mix(.100, .070, c), mix(1.478, 1.540, c))),
+                 Vector((ca * mix(.098, .076, c), .013 + sa * mix(.072, .058, c), mix(1.484 if sa < 0 else 1.500, 1.533, c) + .004 * math.sin(7 * a + 1)))]
+            u = 1 - t
+            ring.append(P[0] * u ** 3 + P[1] * 3 * u * u * t + P[2] * 3 * u * t * t + P[3] * t ** 3)
+        R.insert(0, ring); V.insert(0, mix((1.38 - z0) / (z1 - z0), .995, t))
     for i in range(len(R) - 1):
-        v0, v1 = (secs[i][0] - z0) / (z1 - z0), (secs[i + 1][0] - z0) / (z1 - z0)
+        v0, v1 = V[i], V[i + 1]
         for k in range(seg):
             j = (k + 1) % seg
             b.poly([R[i + 1][k], R[i + 1][j], R[i][j], R[i][k]], 'Dress', [(k / seg, v1), ((k + 1) / seg, v1), ((k + 1) / seg, v0), (k / seg, v0)], True)
-    for s in (-1, 1):                                    # torn cap sleeves
+    for s in (-1, 1):                                    # torn cap sleeves, set into the yoke
         a, c = Vector(mir(J['shoulder'], s)), Vector(mir(J['elbow'], s))
         d = (c - a).normalized(); u = d.cross(Vector((0, 1, 0))).normalized(); w = d.cross(u)
         rows = []
-        for i in range(7):
-            t = i / 6
-            rows.append([a + d * (-.045 + t * .20) + (u * math.cos(q) + w * math.sin(q)) * ((.046 + .012 * t) * (.55 + .45 * min(1, t * 4)) + .004 * math.sin(4 * q + t * 5) * t)
-                         for q in (2 * math.pi * k / 24 for k in range(24))])
-        for i in range(6):
-            for k in range(24):
-                j = (k + 1) % 24
-                uv = lambda kk, ii: (.1 + kk / 24 * .4 + (.4 if s > 0 else 0), .62 - ii / 6 * .56)
+        for at, r in ((-.066, .001), (-.060, .022), (-.046, .040), (-.026, .052), (-.004, .0585), (.018, .0605), (.044, .0600), (.076, .0605), (.108, .062), (.140, .064), (.168, .068)):
+            rows.append([a + d * at + (u * math.cos(q) + w * math.sin(q)) * (r + .0045 * math.sin(4 * q + at * 26) * min(1, max(0, at) / .08)) for q in (2 * math.pi * k / 28 for k in range(28))])
+        for i in range(len(rows) - 1):
+            for k in range(28):
+                j = (k + 1) % 28
+                uv = lambda kk, ii: ((.25 if s > 0 else .75) + (kk / 28 - .5) * .34, .87 - ii / (len(rows) - 1) * .82)
                 b.poly([rows[i][k], rows[i][j], rows[i + 1][j], rows[i + 1][k]], 'Dress', [uv(k, i), uv(k + 1, i), uv(k + 1, i + 1), uv(k, i + 1)], True)
     return b.build(weld=True)
 
@@ -133,65 +152,86 @@ def dress():
 HAIR_AZ = [-60, -120, 180, 0, 60, 120]                   # chain azimuths, degrees; -90 is her face
 SKIRT_AZ = [-60, -120, 180, 0, 60, 120]
 HEAD_C, HEAD_R = np.array([0, .018, 1.724]), np.array([.080, .101, .106])
+ARC = .165
+
+
+def hair_normal(az, u):
+    """Direction from the middle of the skull: u = 0 on the parting, 1 where the hair leaves the head."""
+    a = math.radians(az)
+    d = abs((az + 90 + 180) % 360 - 180)                  # angle away from the face
+    y = math.radians(-44 + 66 * min(1, d / 118) ** .8)    # the parting runs from the hairline back to the crown
+    n0 = np.array([-.10, math.sin(y), math.cos(y)]); n0 /= np.linalg.norm(n0)
+    th = math.radians(100)
+    n1 = np.array([math.sin(th) * math.cos(a), math.sin(th) * math.sin(a), math.cos(th)])
+    w = math.acos(np.clip(n0 @ n1, -1, 1))
+    return (n0 * math.sin((1 - u) * w) + n1 * math.sin(u * w)) / math.sin(w)
 
 
 def hair_point(az, s, off):
     """s in metres from the parting: over the skull first, then straight down over the shoulders."""
     a = math.radians(az)
-    arc = 0.165
-    if s < arc:
-        th = math.radians(8 + 92 * s / arc)
-        n = np.array([math.sin(th) * math.cos(a), math.sin(th) * math.sin(a), math.cos(th)])
-        return HEAD_C + n * (HEAD_R + off)
-    p = HEAD_C + np.array([math.cos(a), math.sin(a), 0]) * (HEAD_R + off)
-    d = s - arc
+    if s < ARC:
+        return HEAD_C + hair_normal(az, s / ARC) * (HEAD_R + off)
+    p = HEAD_C + hair_normal(az, 1.) * (HEAD_R + off)
+    d = s - ARC
     front = math.sin(a) < 0
-    ty = (-.150 if front else .150) + math.copysign(off, -1 if front else 1)
+    ty = (-.158 if front else .158) + math.copysign(off, -1 if front else 1)
     tx = max(-.135, min(.135, p[0] * 1.15))
     k = min(1, d / .26); k = k * k * (3 - 2 * k)
-    return np.array([p[0] + (tx - p[0]) * k, p[1] + (ty - p[1]) * k, p[2] - .018 - d])
+    return np.array([p[0] + (tx - p[0]) * k, p[1] + (ty - p[1]) * k, p[2] - d])
 
 
 def hair():
     r = np.random.default_rng(4)
     b = MB('Hair')
+    N = []                                               # soft normals: hair is lit as a mass, not as flat cards
     strips = []
-    for layer, (off, n, w) in enumerate([(.004, 22, .050), (.011, 20, .046), (.018, 15, .040)]):
+    for off, n, w in ((.002, 44, .032), (.006, 42, .030), (.011, 38, .028), (.016, 32, .025), (.021, 22, .020)):
         for i in range(n):
-            az = -90 + 360 * (i + .5) / n + r.uniform(-5, 5)
+            az = -90 + 360 * (i + .5) / n + r.uniform(-4, 4)
             d = (az + 90 + 180) % 360 - 180                 # angle away from the middle of the face
-            if -46 < d < 23:
+            if -44 < d < 24:
                 continue                                   # an off-centre slit: one eye and the mouth
-            strips.append((az, off + r.uniform(0, .004), w * r.uniform(.85, 1.2), r.uniform(.52, .88) * (.92 if abs(d) < 60 else 1)))
-    for az, off, w, L in strips:
-        n = 18
-        L += .165
-        prev = None
-        wob = r.uniform(0, 6)
-        for i in range(n + 1):
-            t = i / n
-            s = t * L
-            p = hair_point(az, s, off)
-            q = hair_point(az + 2, s, off)
-            tan = q - p; tan[2] = 0
+            L = r.uniform(.50, .84) if abs(d) < 80 else r.uniform(.34, .80)
+            strips.append((az, off + r.uniform(0, .003), w * r.uniform(.8, 1.25), L, 1.))
+    for d, w, L in ((-37, .016, .50), (-25, .011, .36), (-14, .008, .30), (16, .013, .55), (20, .010, .30)):
+        strips.append((-90 + d, .031, w, L, .6))          # wet strands stuck across the face
+    down = 20
+    for az, off, w, L, amp in strips:
+        ss_ = [ARC * i / 9 for i in range(9)] + [ARC + L * (i / down) ** 1.45 for i in range(down + 1)]
+        prev, wob, roll = None, r.uniform(0, 6), r.uniform(-.25, .25)
+        span = min(1., w / .024); u0 = r.uniform(0, 1 - span); u1 = u0 + span          # thin wisps take a slice of the card, not all of it squeezed
+        for i, s in enumerate(ss_):
+            t = max(0., s - ARC) / L
+            grow = min(1, s / .07)
+            p = hair_point(az, s, off * (.35 + .65 * grow))
+            q = hair_point(az + 2, s, off * (.35 + .65 * grow))
+            tan = q - p
+            if s >= ARC: tan[2] = 0
             tan /= max(np.linalg.norm(tan), 1e-6)
-            ww = w * (.35 + .65 * min(1, s / .09)) * (1 - .45 * max(0, t - .45) / .55)
-            p = p + tan * (.016 * math.sin(t * 8 + wob) * t + .006 * math.sin(t * 19 + wob * 2) * t)
-            c = (p - tan * ww / 2, p + tan * ww / 2, 1 - t)
+            if s < ARC:
+                out = hair_normal(az, s / ARC) / HEAD_R
+            else:
+                out = np.array([p[0] * 1.1, (p[1] - .014) * .9, .004])
+            out = out / np.linalg.norm(out)
+            ww = w * (.45 + .55 * grow) * (1 - .62 * max(0, t - .35) / .65)
+            p = p + tan * (.017 * amp * math.sin(t * 7 + wob) * t + .006 * math.sin(t * 17 + wob * 2) * t) + out * (.006 * math.sin(t * 5 + wob * 3) * t)
+            side = tan * math.cos(roll * t) + out * math.sin(roll * t)
+            c = (p - side * ww / 2, p + side * ww / 2, 1 - s / ss_[-1], out - tan * .45, out + tan * .45)
             if prev:
-                b.poly([c[0], c[1], prev[1], prev[0]], 'Hair', [(0, c[2]), (1, c[2]), (1, prev[2]), (0, prev[2])], True)
+                b.poly([c[0], c[1], prev[1], prev[0]], 'Hair', [(u0, c[2]), (u1, c[2]), (u1, prev[2]), (u0, prev[2])], True)
+                N += [c[3], c[4], prev[4], prev[3]]
             prev = c
     cards = b.build(weld=False)
-    me = cards.data                                      # weld strips only along their own length
-    import bmesh
-    bm = bmesh.new(); bm.from_mesh(me)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); bm.to_mesh(me); bm.free()
+    me = cards.data
+    N = np.array(N); N /= np.linalg.norm(N, axis=1, keepdims=True)
+    me.normals_split_custom_set_from_vertices([tuple(n) for n in N])
     capb = MB('Scalp')
     seg, rows = 28, 14
     def sp(i, k):
         a = 2 * math.pi * k / seg
-        front = max(0, -math.sin(a)) ** 1.5
-        th = math.pi * (.70 - .40 * front) * i / rows
+        front = min(1, max(0, -math.sin(a)) / math.cos(math.radians(46)))          # never shows in the parting
+        th = math.pi * (.70 - .485 * front) * i / rows
         n = np.array([math.sin(th) * math.cos(a), math.sin(th) * math.sin(a), math.cos(th)])
         return HEAD_C + n * HEAD_R
     for i in range(rows):
@@ -199,6 +239,30 @@ def hair():
             q = [sp(i, k), sp(i + 1, k), sp(i + 1, k + 1), sp(i, k + 1)]
             capb.poly(q if i else q[:3], 'Scalp', [(0, 0)] * (4 if i else 3), True)
     return cards, capb.build(weld=True)
+
+
+# ------------------------------------------------------------------ noose
+KNOT = (0., .108, 1.634)                                 # where both sides of the loop run into the knot, behind her neck
+ROPE_R = .0135
+
+
+def noose_loop():
+    """The part of the noose round her neck, cinched under the jaw and climbing to the knot. It is skinned to the neck, so it can never slip off."""
+    pts = []
+    zy = lambda y: 1.531 + (y + .044) * (KNOT[2] - 1.531) / (KNOT[1] + .044)
+    half = []
+    for i in range(15):
+        q = math.radians(128) * i / 14
+        x, y = .0575 * math.sin(q), .014 - .0575 * math.cos(q)
+        half.append((x, y, zy(y)))
+    x0, y0, z0 = half[-1]
+    for t in (.25, .5, .75, 1., 1.25):                   # the straight pull back to the knot
+        k = min(1, t)
+        half.append((x0 + (.0115 - x0) * (k * k * (3 - 2 * k)), y0 + (KNOT[1] - y0) * k, z0 + (KNOT[2] - z0) * t))
+    pts = [(-x, y, z) for x, y, z in half[:0:-1]] + half
+    b = MB('NooseLoop')
+    b.tube(pts, ROPE_R, 'Rope', 12, uvscale=2 * math.pi * ROPE_R)
+    return b.build()
 
 
 # ------------------------------------------------------------------ rig
@@ -258,15 +322,40 @@ def chain_weights(V, table, prefix, azs, nb, centre, root, zroot, blend):
     return names, W / W.sum(1, keepdims=True)
 
 
+def limb_uv(ob):
+    """Wrap the skin texture round each limb (whole repeats), so no seams show."""
+    me = ob.data
+    uv = me.uv_layers[0].data
+    arm = [J[k] for k in ('fingers', 'wrist', 'elbow', 'shoulder')]; leg = [J[k] for k in ('toe', 'ankle', 'knee', 'hip')]
+    line = lambda P, z: tuple(np.interp(z, [p[2] for p in P], [p[i] for p in P]) for i in (0, 1))
+    for f in me.polygons:
+        c = f.center
+        if abs(c.x) > .125 and c.z < 1.50 and not (c.z < 1.10 and abs(c.x) < .165): P, n, tile = arm, 1, .24
+        elif c.z < .96: P, n, tile = leg, 1, .32
+        else: P, n, tile = [(0, .01, 0), (0, .01, 2)], 2, .32
+        s = 1 if c.x > 0 or n == 2 else -1
+        def ang(p):
+            cx, cy = line(P, p.z)
+            return math.atan2(p.y - cy, p.x * s - cx)
+        a0 = ang(c)
+        for li in f.loop_indices:
+            p = me.vertices[me.loops[li].vertex_index].co
+            a = a0 + (ang(p) - a0 + math.pi) % (2 * math.pi) - math.pi
+            uv[li].uv = (a / (2 * math.pi) * n + (.37 if s < 0 else 0), p.z / tile)
+
+
 def build():
-    body = sdf_object('Body', body_sdf(), (-.32, -.14, -.01), (.32, .16, 1.62), .0042, 'Skin', ratio=.16, tile=.6, smooth=1)
-    head = sdf_object('HeadMesh', head_sdf(), (-.10, -.115, 1.53), (.10, .13, 1.85), .0032, 'Face', ratio=.30, smooth=1)
+    body = sdf_object('Body', body_sdf(), (-.32, -.14, -.01), (.32, .16, 1.62), .0036, 'Skin', ratio=.17, tile=.6, smooth=1)
+    limb_uv(body)
+    head = sdf_object('HeadMesh', head_sdf(), (-.10, -.115, 1.49), (.10, .13, 1.85), .0026, 'Face', ratio=.30, smooth=1)
     uv = head.data.uv_layers[0].data
     for l in head.data.loops:
         c = head.data.vertices[l.vertex_index].co
-        uv[l.index].uv = (c.x / .26 + .5, (c.z - 1.711) / .26 + .5)
+        v = (c.z - 1.711) / .26 + .5
+        uv[l.index].uv = (c.x / .26 + .5, v if v > .12 else .12 + (v - .12) * .25)          # throat: stretched, never wrapped
     gown = dress()
     cards, scalp = hair()
+    loop = noose_loop()
     B = bone_table()
     table = {b[0]: b for b in B}
     arm = bpy.data.armatures.new('Rig')
@@ -306,9 +395,13 @@ def build():
             elif n in ('Neck', 'Head'):
                 M[:, i] = np.abs(V[:, 0]) < .12
         return M + 1e-9
-    V = P(body); skin(body, core, weights(V, table, core, mask=sides))
+    V = P(body); W = weights(V, table, core, mask=sides)
+    t = (np.clip((V[:, 2] - 1.488) / .034, 0, 1) * (np.abs(V[:, 0]) < .075))[:, None]          # the neck column follows the neck, and so does the noose
+    one = np.zeros_like(W); one[:, core.index('Neck')] = 1
+    skin(body, core, W * (1 - t) + one * t)
+    V = P(loop); skin(loop, ['Neck'], np.ones((len(V), 1)))
     V = P(head)
-    t = np.clip((V[:, 2] - 1.545) / .055, 0, 1)
+    t = np.clip((V[:, 2] - .5 * (V[:, 1] - .014) - 1.585) / .05, 0, 1)                         # jaw with the head, throat with the neck
     skin(head, ['Neck', 'Head'], np.stack([1 - t, t], 1))
     V = P(scalp); skin(scalp, ['Head'], np.ones((len(V), 1)))
     V = P(cards)
@@ -334,10 +427,11 @@ def build():
     idx = np.argsort(-WW, 1)[:, 4:]; np.put_along_axis(WW, idx, 0, 1); WW /= WW.sum(1, keepdims=True)
     skin(gown, alln, WW)
     data = dict(bones=[dict(name=n, parent=p or '', head=dict(x=h[0], y=h[2], z=h[1]), tail=dict(x=t[0], y=t[2], z=t[1])) for n, p, h, t in B])
+    data['knot'] = dict(x=KNOT[0], y=KNOT[2], z=KNOT[1])
     data = json.loads(json.dumps(data, default=float))
     for bone in data['bones']:
         for k in ('head', 'tail'):
             bone[k] = {a: round(v, 5) for a, v in bone[k].items()}
     with open(os.path.join(ROOT, 'Assets', 'Data', 'woman_rig.json'), 'w') as f:
         json.dump(data, f, indent=1)
-    return [rig, body, head, gown, cards, scalp]
+    return [rig, body, head, gown, cards, scalp, loop]

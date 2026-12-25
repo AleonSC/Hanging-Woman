@@ -14,6 +14,26 @@ def B(p):
     return Vector((p['x'], p['z'], p['y']))
 
 
+RIG = json.load(open(os.path.join(ROOT, 'Assets', 'Data', 'woman_rig.json')))
+NECK = next(B(b['head']) for b in RIG['bones'] if b['name'] == 'Neck')
+
+
+def seat_noose(neck, pts):
+    """Same rule as LimpWoman.SeatNoose: neck = the neck joint's matrix (unrotated in the bind pose), pts = rope from the simulated knot up."""
+    q = neck.to_quaternion()
+    seat = neck @ (B(RIG['knot']) - NECK)
+    rest = q @ Vector((0, 0, 1))
+    pull = ((pts[0] - seat).normalized() + (pts[1] - seat).normalized()).normalized()
+    turn = rest.rotation_difference(pull)
+    if turn.angle > math.radians(75):
+        turn = Quaternion(turn.axis, math.radians(75)); pull = turn @ rest
+    shift, along, last, out = seat + pull * ROPE_EXIT - pts[0], 0., pts[0], []
+    for p in pts:
+        along += (p - last).length; last = p
+        out.append(p + shift * max(0., 1 - along / 2.5))
+    return Matrix.Translation(seat) @ (turn @ q).to_matrix().to_4x4(), out
+
+
 class World:
     def __init__(self, off=(), gates=False):
         bpy.ops.wm.open_mainfile(filepath=ROOTB)
@@ -104,37 +124,34 @@ class World:
         self.head = head
         return cam
 
-    def rope(self, pts, r=.0165):
-        b = MB('RopeLine'); b.tube(pts, r, 'Rope', 8, uvscale=.09); b.build()
+    def rope(self, pts, r=.0145):
+        b = MB('RopeLine'); b.tube(pts, r, 'Rope', 9, uvscale=2 * math.pi * r); b.build()
 
     def woman(self, pos, deg):
         self.place('HangingWoman', pos, deg)
         m = Matrix.Translation(Vector(pos)) @ Matrix.Rotation(math.radians(deg), 4, 'Z')
         k = m @ Vector((0, .104, 1.765))
-        self.place('Noose', None, mtx=Matrix.Translation(k) @ Matrix.Rotation(math.radians(deg), 4, 'Z'))
-        self.rope([k + Vector((0, 0, .015 + 3 * i)) for i in range(120)])
+        knot, pts = seat_noose(m @ Matrix.Translation(NECK), [k + Vector((0, 0, .2 * i)) for i in range(15)] + [k + Vector((0, 0, 3 * i)) for i in range(1, 120)])
+        self.place('Noose', None, mtx=knot)
+        self.rope(pts)
 
     def woman_pose(self, frame):
         """Pose the rig from one frame of Tests/LimpBodySim (Unity axes)."""
-        names = [b['name'] for b in json.load(open(os.path.join(ROOT, 'Assets', 'Data', 'woman_rig.json')))['bones']]
+        names = [b['name'] for b in RIG['bones']]
         rig = bpy.data.objects['Woman']
         for n, (x, y, z, qx, qy, qz, qw) in zip(names, frame['bones']):
             pb = rig.pose.bones[n]
             rest = pb.bone.matrix_local.to_3x3().to_4x4()
             pb.matrix = Matrix.Translation((x, z, y)) @ Quaternion((qw, -qx, -qz, -qy)).to_matrix().to_4x4() @ rest
             bpy.context.view_layer.update()
+            if n == 'Neck':
+                neck = Matrix.Translation((x, z, y)) @ Quaternion((qw, -qx, -qz, -qy)).to_matrix().to_4x4()
         for o in self.names['HangingWoman']:
             if o.type == 'MESH':
                 o.hide_render = False
-        pts = [Vector((x, z, y)) for x, y, z in frame['rope']]
+        knot, pts = seat_noose(neck, [Vector((x, z, y)) for x, y, z in frame['rope']])
+        self.place('Noose', None, mtx=knot)
         self.rope(pts)
-        f = {n: b for n, b in zip(names, frame['bones'])}
-        up = (pts[1] - pts[0]).normalized()
-        neck = Vector((f['Neck'][0], f['Neck'][2], f['Neck'][1]))
-        fwd = neck - pts[0]; fwd = (fwd - up * fwd.dot(up)).normalized()       # noose -Y points at the neck
-        x = (-fwd).cross(up)
-        m = Matrix((x, -fwd, up)).transposed().to_4x4()
-        self.place('Noose', None, mtx=Matrix.Translation(pts[0]) @ m)
 
     def render(self, out, scale=.5, samples=32, exposure=0.):
         s = self.sc

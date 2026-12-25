@@ -4,6 +4,7 @@ import json, math, os
 import numpy as np
 from mathutils import Matrix, Vector
 from common import *
+import shops
 
 R = np.random.default_rng(12)
 OBJ = {'Street': [], 'Alley': []}
@@ -54,6 +55,83 @@ def w(mtx, x, y, z):
     return (v.x, v.y, v.z)
 
 
+# ------------------------------------------------------------------ things on walls
+def steel_door(b, x, w=.98, h=2.08, mat='MetalRust'):
+    """Service door: concrete surround, pressed panels, hinges, lever and lock, kick plate, step."""
+    y = -.09
+    for s in (-1, 1):
+        b.cbox((x + s * (w / 2 + .06), -.05, h / 2 + .03), (.12, .14, h + .06), 'MetalBlack')
+    b.cbox((x, -.05, h + .10), (w + .24, .14, .12), 'MetalBlack')
+    b.cbox((x, -.17, .03), (w + .30, .30, .06), 'Concrete')
+    b.cbox((x, y + .03, h / 2 + .05), (w, .06, h - .02), mat)
+    for z0, z1 in ((.42, .98), (1.18, h - .14)):         # raised rails round two sunk panels
+        for z in (z0, z1):
+            b.cbox((x, y - .006, z), (w - .20, .014, .035), mat)
+        for s in (-1, 1):
+            b.cbox((x + s * (w / 2 - .115), y - .006, (z0 + z1) / 2), (.035, .014, z1 - z0), mat)
+    b.cbox((x, y - .004, .22), (w - .06, .010, .24), 'Galvanized')
+    for z in (.35, 1.1, h - .22):
+        b.tube([(x - w / 2 + .005, y - .008, z - .06), (x - w / 2 + .005, y - .008, z + .06)], .013, 'Galvanized', 8)
+    b.cbox((x + w / 2 - .085, y - .006, 1.06), (.065, .012, .22), 'Chrome')
+    b.tube([(x + w / 2 - .085, y - .01, 1.08), (x + w / 2 - .085, y - .055, 1.08), (x + w / 2 - .10, y - .062, 1.08), (x + w / 2 - .21, y - .060, 1.078)], .010, 'Chrome', 8)
+    b.tube([(x + w / 2 - .085, y - .01, 1.00), (x + w / 2 - .085, y - .020, 1.00)], .014, 'Chrome', 10)
+    b.cbox((x - .02, y - .004, 1.62), (.30, .008, .16), 'MetalBlack')
+    b.cbox((x, -.17, h + .30), (w + .34, .34, .035), 'MetalBlack')                                                    # little rain hood
+    for s in (-1, 1):
+        b.tube([(x + s * (w / 2 + .10), -.01, h + .16), (x + s * (w / 2 + .10), -.30, h + .29)], .010, 'MetalBlack', 5)
+
+
+def condenser(b, x, z, w=.92, d=.36, h=.62):
+    """Air conditioner on brackets: louvres round a fan, pipes going back into the wall."""
+    y = -.10 - d
+    b.box((x - w / 2, y, z), (x + w / 2, -.10, z + h), 'MetalGrey')
+    b.cbox((x, y + .01, z + h + .008), (w + .03, .05, .016), 'MetalGrey')
+    cx, cz, r = x - w * .16, z + h / 2, h * .40
+    keep = b.mtx
+    b.mtx = keep @ Matrix.Translation((cx, y - .001, cz)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+    b.lathe([(r, 0), (r, .022), (r - .018, .022), (r - .024, .002)], 'MetalBlack', 26); b.lathe([(r - .02, .003), (0, .004)], 'PhoneBody', 26)
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + .3
+        p = [(math.cos(a) * .04, math.sin(a) * .04, .007), (math.cos(a) * (r - .04), math.sin(a) * (r - .04), .007), (math.cos(a + .55) * (r - .04), math.sin(a + .55) * (r - .04), .012), (math.cos(a + .9) * .05, math.sin(a + .9) * .05, .010)]
+        b.poly(p, 'MetalGrey')
+    b.lathe([(.045, .006), (.040, .020), (0, .022)], 'MetalBlack', 12)
+    for q in range(1, 5):
+        rr = r * q / 5
+        b.tube([(rr * math.cos(a), rr * math.sin(a), .024) for a in (2 * math.pi * k / 20 for k in range(21))], .0032, 'MetalBlack', 4)
+    for k in range(4):
+        a = math.pi * k / 4
+        b.tube([(r * math.cos(a), r * math.sin(a), .024), (-r * math.cos(a), -r * math.sin(a), .024)], .0035, 'MetalBlack', 4)
+    b.mtx = keep
+    for k in range(9):
+        b.cbox((x + w * .36, y - .006, z + .09 + k * (h - .18) / 8), (w * .20, .014, .016), 'MetalBlack')
+    for s in (-1, 1):
+        b.cbox((x + s * w * .36, -.05 - d / 2, z - .02), (.04, d + .12, .035), 'MetalBlack'); b.tube([(x + s * w * .36, -.01, z - .30), (x + s * w * .36, y + .06, z - .03)], .012, 'MetalBlack', 5)
+    b.tube([(x + w / 2 - .01, -.22, z + .12), (x + w / 2 + .07, -.21, z + .11), (x + w / 2 + .09, -.10, z + .20), (x + w / 2 + .09, .02, z + .26)], .018, 'Rubber', 7)
+
+
+def window_unit(b, x, z, w=.66):
+    """The sort that hangs out of a window: grille, side vents, a drip stain's worth of pipe."""
+    b.box((x - w / 2, -.44, z), (x + w / 2, .02, z + .44), 'MetalGrey')
+    for k in range(8):
+        b.cbox((x, -.446, z + .055 + k * .047), (w - .10, .014, .016), 'MetalBlack')
+    for s in (-1, 1):
+        for k in range(5):
+            b.cbox((x + s * (w / 2 + .003), -.24, z + .10 + k * .055), (.008, .22, .014), 'MetalBlack')
+        b.tube([(x + s * (w / 2 - .06), .0, z - .22), (x + s * (w / 2 - .06), -.36, z - .005)], .010, 'MetalBlack', 5)
+
+
+def meter(b, x, z, top):
+    """Fuse box with a lipped door, latch and a warning plate, conduit up the wall."""
+    b.box((x - .21, -.15, z - .30), (x + .21, .0, z + .30), 'MetalGrey')
+    b.cbox((x, -.158, z), (.40, .020, .58), 'MetalGrey'); b.cbox((x, -.172, z), (.34, .010, .52), 'MetalGrey')
+    b.cbox((x + .13, -.185, z), (.035, .022, .09), 'Chrome')
+    for q in (-.18, .18):
+        b.tube([(x - .20, -.165, z + q - .035), (x - .20, -.165, z + q + .035)], .010, 'Galvanized', 7)
+    b.cbox((x - .03, -.179, z + .14), (.13, .004, .10), 'LampAmber')
+    b.tube([(x + .08, -.07, z + .28), (x + .08, -.07, z + .5), (x + .08, -.03, z + .62), (x + .08, -.03, top)], .020, 'Galvanized', 8)
+    b.tube([(x - .06, -.07, z - .28), (x - .06, -.07, .30), (x - .06, .02, .22)], .026, 'Galvanized', 8)
+
+
 # ------------------------------------------------------------------ facades
 def upper(b, lit, W, z0, floors, wall, seed, z_floor=3.3):
     r = np.random.default_rng(seed)
@@ -78,13 +156,13 @@ def upper(b, lit, W, z0, floors, wall, seed, z_floor=3.3):
             b.cbox((x, -.03, zs - .05), (ww + .24, .22, .10), 'Concrete')
             b.cbox((x, -.005, zt + .09), (ww + .16, .06, .18), 'Concrete')
             if r.random() < .16:
-                b.cbox((x, -.18, zs + .23), (.62, .50, .44), 'MetalGrey')
+                window_unit(b, x, zs)
     b.cbox((W / 2, -.10, top + .12), (W, .42, .30), 'Concrete')
     b.cbox((W / 2, -.04, top + .45), (W, .20, .40), wall)
     return top + .65
 
 
-def shop(key, mtx, W, wall, floors, seed, close_z, color, side, neon='Open', shutter=True, awning=None, closed=False, depth=2.0):
+def shop(key, mtx, W, wall, floors, seed, close_z, color, side, neon='Open', shutter=True, awning=None, closed=False, depth=3.0):
     """One storefront. Parts are split so the game can switch lights and drop the shutter."""
     pre = 'Shop' + key
     b, lit = MB(pre + '_Body', mtx), MB(pre + '_Upper', mtx)
@@ -111,9 +189,10 @@ def shop(key, mtx, W, wall, floors, seed, close_z, color, side, neon='Open', shu
     b.poly([(.05, .02, 0), (W - .05, .02, 0), (W - .05, depth, 0), (.05, depth, 0)], 'Floor')
     b.poly([(.05, .02, 3.), (W - .05, .02, 3.), (W - .05, depth, 3.), (.05, depth, 3.)][::-1], 'Ceiling')
     b.poly([(.05, .02, 0), (.05, depth, 0), (.05, depth, 3.), (.05, .02, 3.)], 'Plaster'); b.poly([(W - .05, .02, 0), (W - .05, depth, 0), (W - .05, depth, 3.), (W - .05, .02, 3.)][::-1], 'Plaster')
-    b.cbox((W * .38, 1.15, .5), (W * .42, .55, 1.), 'Counter')
+    shops.furnish(key, room, W, depth, seed)
     for x in (W * .28, W * .66):
-        room.cbox((x, 1.0, 2.96), (1.3, .16, .05), 'TubeWhite')
+        b.cbox((x, 1.7, 2.975), (1.36, .24, .05), 'ShopWhite'); room.cbox((x, 1.7, 2.945), (1.3, .16, .05), 'TubeWhite')
+    b.cbox((W / 2, depth - .012, .05), (W - .1, .02, .10), 'MetalBlack')
     glass = MB(pre + '_Glass', mtx)
     glass.rect(wx0, wx1, zb, zt, .06, 'Glass'); glass.rect(dx0 + .08, dx1 - .08, .30, zt - .04, .44, 'Glass')
     # sign box hides the shutter roll
@@ -156,7 +235,7 @@ def shop(key, mtx, W, wall, floors, seed, close_z, color, side, neon='Open', shu
     if lit.f:
         objs.append(lit)
     OBJ['Street'] += objs
-    c = w(mtx, W * .48, 1.0, 2.55); f = w(mtx, W * .48, -1.6, 2.5); s_ = w(mtx, W / 2, -1.0, 3.25)
+    c = w(mtx, W * .42, 1.35, 2.62); f = w(mtx, W * .48, -1.6, 2.5); s_ = w(mtx, W / 2, -1.0, 3.25)
     g = pre
     if not closed:
         light(g + '_Inside', c, color, 14, 6.5, group=g)
@@ -169,8 +248,7 @@ def plain(name, mtx, W, H0, floors, wall, seed, lit=True, area='Street', door=No
     b, l = MB(name, mtx), MB(name + '_Lit', mtx)
     b.rect(0, W, 0, H0, 0, wall)
     if door is not None:
-        b.cbox((door, -.02, 1.1), (1.15, .10, 2.25), 'MetalBlack'); b.cbox((door, -.06, 1.08), (.98, .08, 2.08), 'MetalRust')
-        b.cbox((door + .38, -.13, 1.05), (.05, .06, .14), 'Chrome')
+        steel_door(b, door)
     if floors:
         upper(b, l if lit else None, W, H0, floors, wall, seed)
     OBJ[area] += [o for o in (b, l) if o.f]
@@ -260,7 +338,7 @@ def street():
         cab.tube([(-12.5 + 16.5 * t / 12, y + 1.2 * t / 12, z - sag * 4 * (t / 12) * (1 - t / 12)) for t in range(13)], .018, 'Rubber', 5)
     OBJ['Street'].append(cab)
     post = MB('Posters')
-    for y, z, tilt in ((57.35, 1.62, .03), (56.55, 1.58, -.04), (44.75, 1.6, .02)):
+    for y, z, tilt in ((57.45, 1.62, .03), (54.72, 1.58, -.04), (44.75, 1.6, .02)):
         m = right_frame(y) @ Matrix.Translation((0, -.012, z)) @ Matrix.Rotation(tilt, 4, 'Y')
         post.at(m).rect(-.21, .21, -.31, .31, 0, 'Poster', 'fit')
     OBJ['Street'].append(post)
@@ -291,19 +369,19 @@ def wall_run(name, p, q, H, mat, seed, features=True, lamps=()):
                     zz = z + f * 3.1
                     b.cbox((x, -.02, zz + .65), (1.16, .08, 1.48), 'Concrete'); b.rect(x - .5, x + .5, zz, zz + 1.3, -.065, 'WindowDark', 'fit')
                     if r.random() < .3:
-                        b.cbox((x, -.32, zz + .20), (.70, .55, .48), 'MetalGrey'); b.tube([(x + .3, -.1, zz), (x + .3, -.1, max(.4, zz - 2.6))], .02, 'Rubber', 5)
+                        window_unit(b, x, zz - .02, .70); b.tube([(x + .3, -.1, zz), (x + .3, -.1, max(.4, zz - 2.6))], .02, 'Rubber', 5)
             elif k < .60:
                 rad = r.uniform(.045, .075)
                 b.tube([(x, -.12, .0), (x, -.12, H + .3)], rad, 'MetalRust' if r.random() < .6 else 'MetalGrey', 8)
                 for z in np.arange(1., H, 2.4):
                     b.cbox((x, -.06, z), (rad * 3.2, .12, .05), 'MetalBlack')
             elif k < .74 and x < W - 2:
-                b.cbox((x, -.02, 1.08), (1.16, .10, 2.24), 'Concrete'); b.cbox((x, -.05, 1.04), (.96, .10, 2.06), 'MetalRust'); b.cbox((x + .36, -.12, 1.02), (.05, .06, .14), 'Chrome')
+                steel_door(b, x, .96)
             elif k < .88:
-                b.cbox((x, -.17, r.uniform(2.5, 3.1)), (.95, .34, .62), 'MetalGrey')
-                b.tube([(x + .3, -.17, 3.), (x + .3, -.17, H * .7), (x + .3, .02, H * .7 + .2)], .09, 'MetalGrey', 8)
+                z = r.uniform(2.35, 2.75); condenser(b, x, z)
+                b.tube([(x + .3, -.26, z + .60), (x + .3, -.26, z + .95), (x + .3, -.15, z + 1.15), (x + .3, -.13, H * .7), (x + .3, .02, H * .7 + .2)], .075, 'Galvanized', 12)
             else:
-                b.cbox((x, -.07, 1.55), (.42, .16, .60), 'MetalGrey'); b.tube([(x, -.06, 1.85), (x, -.06, H * .8)], .02, 'MetalBlack', 5)
+                meter(b, x, 1.55, H * .8)
             x += r.uniform(2.1, 3.4)
     OBJ['Alley'].append(b)
     return m
@@ -392,7 +470,7 @@ def alley():
     mG4 = wall('G_East', (68, 108), (68, 96), 'BrickTan', 58)
     fire_escape(mA3, 9.4); fire_escape(mB1, 13.); fire_escape(mC1, 17.); fire_escape(mF2, 14.)
     b = MB('A_BackDoor', mA4)
-    b.cbox((1.7, -.03, 1.1), (1.3, .12, 2.3), 'Concrete'); b.cbox((1.7, -.07, 1.06), (1.06, .10, 2.1), 'MetalRust'); b.cbox((2.1, -.14, 1.05), (.05, .06, .14), 'Chrome')
+    steel_door(b, 1.7, 1.06, 2.1)
     OBJ['Alley'].append(b)
 
     warm, cold, sick, red = (1., .70, .40), (.60, .78, 1.), (.72, 1., .66), (1., .14, .10)
@@ -455,13 +533,7 @@ def mart():
     b.poly([(0, .16, 0), (0, D, 0), (0, D, H), (0, .16, H)][::-1][::-1], 'Plaster'); b.poly([(W, .16, 0), (W, D, 0), (W, D, H), (W, .16, H)][::-1], 'Plaster')
     b.rect(0, W, 0, H, D, 'InteriorMart', [(0, 0), (2, 0), (2, 1), (0, 1)])
     b.rect(.8, W - .8, 2.75, H, .17, 'Plaster', back=True)
-    for x in (1.6, 3.6, 10.6, 12.8):                       # gondola shelving
-        b.cbox((x, 3.4, .9), (.55, 3.6, 1.8), 'MetalGrey')
-        for s in (-1, 1):
-            q = [(x + s * .285, 1.65, .15), (x + s * .285, 5.15, .15), (x + s * .285, 5.15, 1.72), (x + s * .285, 1.65, 1.72)]
-            uv = [(0, .05), (1, .05), (1, .95), (0, .95)]
-            b.poly(q if s > 0 else q[::-1], 'InteriorMart', uv if s > 0 else uv[::-1])
-    b.cbox((7.5, 5.7, .52), (3.2, .7, 1.04), 'Counter'); b.cbox((8.2, 5.6, 1.16), (.42, .36, .26), 'MetalBlack')
+    shops.furnish_mart(b, W, D)
     OBJ['Alley'].append(b)
     s = MB('Mart_Sign', m); s.rect(W / 2 - 4., W / 2 + 4., 2.88, 3.76, -.455, 'SignMart', 'fit')
     t = MB('Mart_Tubes', m)
@@ -482,7 +554,7 @@ def mart():
                 p.poly([(.75, -.088 + ya, za), (W - .75, -.088 + ya, za), (W - .75, -.088 + yy, zz), (.75, -.088 + yy, zz)][::-1], 'MetalGrey')
         OBJ['Alley'].append(p)
     for i, x in enumerate((56., 60.5, 65.)):
-        light(f'Mart{i}', (x, 111.4, 2.75), (.86, .95, 1.), 20, 9, group='Mart')
+        light(f'Mart{i}', (x, 111.4, 2.85), (.86, .95, 1.), 11, 9, group='Mart')
     light('MartSpill', (60.5, 106.4, 2.9), (.80, .92, 1.), 30, 13, group='Mart')
     collider(53, 59.5, 108, 108.25, 0, 5); collider(61.5, 68, 108, 108.25, 0, 5)
     collider(52.5, 53, 108, 115.5, 0, 5); collider(68, 68.5, 108, 115.5, 0, 5); collider(53, 68, 115, 115.5, 0, 5)

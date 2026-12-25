@@ -17,11 +17,11 @@ namespace HangingWoman
 
         public TextAsset rig;
         [Tooltip("Imported model, standing at the origin in its bind pose.")] public Transform skeleton;
-        public Transform noose;
+        [Tooltip("The knot. The loop round her neck is part of her own mesh.")] public Transform noose;
         public Material ropeMaterial;
         public Vector3 spot = new Vector3(21f, 0f, 59.7f);
         public Bounds[] walls = new Bounds[0];
-        public float ropeRadius = 0.019f, ropeTop = 380f;
+        public float ropeRadius = 0.0145f, ropeTop = 380f;
 
         /// <summary>Raised on every hard hit: speed in m/s, and where.</summary>
         public event Action<float, Vector3> Slammed;
@@ -33,6 +33,8 @@ namespace HangingWoman
         public Vector3 Knot { get; private set; }
         public float RopeGap => chase != null ? chase.Gap : 99f;
 
+        /// <summary>How far up the knot model the standing rope leaves it: ROPE_EXIT in Blender/scripts/common.py.</summary>
+        const float RopeExit = 0.150f;
         const float TwistHold = 5f;                                  // how firmly the rope keeps her facing one way while she hangs
 
         LimpBody body;
@@ -42,7 +44,7 @@ namespace HangingWoman
         LimpBody.BonePose[] before, after;
         Vector3[] ropeBefore, ropeAfter, ropeNow;
         int ropeCount, neckBone;
-        Vector3 home, heldPivot;
+        Vector3 home, heldPivot, knotSeat;                           // knotSeat: neck joint to knot, in the bind pose
         float heldSpeed, facing, clock, dragClock, nextThud, nextCreak;
         Transform prey;
         Rigidbody[] pushers;
@@ -50,7 +52,7 @@ namespace HangingWoman
 
         Mesh ropeMesh;
         Vector3[] tubeV, tubeN;
-        const int Sides = 7;
+        const int Sides = 9;
 
         void Awake()
         {
@@ -65,7 +67,7 @@ namespace HangingWoman
             {
                 if (!found.TryGetValue(data.bones[i].name, out bones[i])) { Debug.LogError("Rig has no bone called " + data.bones[i].name, this); continue; }
                 restRotation[i] = bones[i].rotation;                 // skeleton root is unrotated, so this is model space
-                if (data.bones[i].name == "Neck") neckBone = i;
+                if (data.bones[i].name == "Neck") { neckBone = i; knotSeat = data.knot - data.bones[i].head; }
             }
             foreach (SkinnedMeshRenderer r in skeleton.GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = true;
 
@@ -167,9 +169,30 @@ namespace HangingWoman
                 bones[i].SetPositionAndRotation(Vector3.Lerp(before[i].position, after[i].position, u), Quaternion.Slerp(before[i].delta, after[i].delta, u) * restRotation[i]);
             }
             for (int i = 0; i < ropeCount; i++) ropeNow[i] = Vector3.Lerp(ropeBefore[i], ropeAfter[i], u);
+            SeatNoose(u);
             Neck = Vector3.Lerp(Neck, body.Neck, 0.6f); Chest = body.Chest; Head = body.Head; Knot = ropeNow[0];
-            noose.SetPositionAndRotation(ropeNow[0], Quaternion.Slerp(before[neckBone].delta, after[neckBone].delta, u));
             DrawRope();
+        }
+
+        /// <summary>
+        /// The loop is skinned to her neck, so it always fits. The knot sits where the two sides of the loop meet behind
+        /// her neck and leans the way the rope pulls; the rope is then eased over so that it leaves the top of the knot.
+        /// </summary>
+        void SeatNoose(float u)
+        {
+            Quaternion neck = Quaternion.Slerp(before[neckBone].delta, after[neckBone].delta, u);
+            Vector3 seat = Vector3.Lerp(before[neckBone].position, after[neckBone].position, u) + neck * knotSeat;
+            Vector3 pull = ((ropeNow[0] - seat).normalized + (ropeNow[1] - seat).normalized).normalized, rest = neck * Vector3.up;
+            pull = Vector3.RotateTowards(rest, pull, 75f * Mathf.Deg2Rad, 0f);
+            noose.SetPositionAndRotation(seat, Quaternion.FromToRotation(rest, pull) * neck);
+
+            Vector3 shift = seat + pull * RopeExit - ropeNow[0], last = ropeNow[0];
+            float along = 0f;
+            for (int i = 0; i < ropeCount; i++)
+            {
+                along += Vector3.Distance(ropeNow[i], last); last = ropeNow[i];
+                ropeNow[i] += shift * Mathf.Clamp01(1f - along / 2.5f);
+            }
         }
 
         // ------------------------------------------------------------------ rope mesh
@@ -220,7 +243,7 @@ namespace HangingWoman
                     Vector3 n = side * Mathf.Cos(a) + across * Mathf.Sin(a);
                     int k = r * (Sides + 1) + s;
                     tubeN[k] = n; tubeV[k] = p + n * radius;
-                    ropeUv[k].y = along / 0.16f;
+                    ropeUv[k].y = along / (Mathf.PI * 2f * ropeRadius);
                 }
             }
             ropeMesh.vertices = tubeV; ropeMesh.normals = tubeN; ropeMesh.uv = ropeUv;

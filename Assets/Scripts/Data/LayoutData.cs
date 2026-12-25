@@ -30,5 +30,5 @@ namespace HangingWoman
     }
 
     [Serializable] public class BoneDef { public string name, parent; public Vector3 head, tail; }
-    [Serializable] public class RigData { public BoneDef[] bones; }
+    [Serializable] public class RigData { public BoneDef[] bones; public Vector3 knot; }
 }

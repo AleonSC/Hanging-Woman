@@ -338,8 +338,9 @@ namespace HangingWoman
                     if (side != 0)
                     {
                         Vector3 rel = p[hairStart + c * HairJoints + k] - chest;
-                        float off = 0.115f - side * Vector3.Dot(rel, back);
-                        if (off > 0 && Vector3.Dot(rel, up) < 0.02f) p[hairStart + c * HairJoints + k] += back * (side * off * 0.5f);
+                        float high = Vector3.Dot(rel, up), need = side > 0 ? 0.168f - Mathf.Max(0f, high - 0.04f) * 0.45f : 0.132f;   // outside the dress, not under it
+                        float off = need - side * Vector3.Dot(rel, back);
+                        if (off > 0 && high < (side > 0 ? 0.26f : 0.02f)) p[hairStart + c * HairJoints + k] += back * (side * off * 0.6f);
                     }
                     int i = hairStart + c * HairJoints + k;
                     PushOut(i, chest, 0.135f); PushOut(i, p[spine], 0.13f); PushOut(i, p[neck], 0.075f); PushOut(i, p[shL], 0.07f); PushOut(i, p[shR], 0.07f);
